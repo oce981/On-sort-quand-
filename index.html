@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le club des copines</title>
+<meta name="claude:search" content="Un site violet et girly pour organiser des sorties entre amies. Trois profils maximum, un trombinoscope en polaroids, un calendrier de disponibilités partagé, une alerte quand un jour convient à toutes, des propositions de sorties avec heure, lien Google Maps, photos jointes et votes, et un tirage d'idées selon la ville et la saison. Agenda de groupe, planning entre copines.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Figtree:wght@400;600;800&family=Shrikhand&display=swap">
+<style>
+/* --c : couleur choisie. --deep et --mid sont recalculées par le script pour rester lisibles. */
+:root{--c:#9b5cff;--deep:#4a2391;--ink:#2a1245;--pink:#ff5fa8;--butter:#ffe27a;
+--soft:color-mix(in oklab,var(--c) 16%,#fff);--line:color-mix(in oklab,var(--c) 34%,#fff)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;color-scheme:light;background:var(--soft);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,64px) max(16px,calc((100% - 1160px)/2))}
+h1,h2{font:400 clamp(34px,6vw,52px)/1.05 Shrikhand,Georgia,serif;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4.5vw,42px);color:var(--deep)}h3{margin:0;font-size:19px;line-height:1.25}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.b{min-height:44px;padding:9px 18px;border:2px solid var(--deep);border-radius:99px;background:#fff;color:var(--deep);font-weight:600}
+.b:hover{background:var(--soft)}.b.p{background:var(--deep);color:#fff}.b.p:hover{filter:brightness(1.15)}
+.b[aria-pressed=true]{background:var(--deep);color:#fff}.b.q{border-color:transparent;background:none;text-decoration:underline;padding-inline:10px}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[hidden]{display:none!important}
+input:not([type=color]):not([type=file]):not([type=checkbox]),select,textarea{width:100%;min-height:46px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;font-size:16px}
+label,.lab{font-weight:600;display:block}label>*:not(span){margin-top:4px;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;padding:8px max(16px,calc((100% - 1160px)/2));display:flex;gap:4px 18px;align-items:center;flex-wrap:wrap}
+nav a{color:#fff;text-decoration:none;font-weight:600;padding:9px 0}nav a:hover{text-decoration:underline}
+nav .b{margin-left:auto;border-color:#fff;background:none;color:#fff;padding:6px 14px;display:flex;gap:8px;align-items:center}nav .b:hover{background:#ffffff26}
+nav .dot{width:20px;height:20px;border-radius:50%;background:var(--c);border:2px solid #fff}
+#couleurs{background:#fff;border-bottom:3px solid var(--line);padding:16px max(16px,calc((100% - 1160px)/2))}
+.sw{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);padding:0}
+.sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--deep)}
+.pick{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 14px 4px 6px;border:2px dashed var(--deep);border-radius:99px;font-weight:600;cursor:pointer}
+.pick input{margin:0;width:36px;height:36px;border:0;padding:0;background:none;cursor:pointer}
+#hero{background:var(--deep);color:#fff;padding-top:28px;padding-bottom:44px;overflow:clip}
+#hero h1{color:#fff}#hero .top{display:flex;flex-wrap:wrap;gap:14px 32px;justify-content:space-between;align-items:center}
+#alerte{display:flex;gap:12px;align-items:center;background:var(--pink);color:#3a0522;border-radius:20px;padding:12px 18px;font-weight:600;text-decoration:none;max-width:460px}
+#alerte svg{width:30px;flex:none}#alerte.calm{background:#ffffff1f;color:#fff}
+.wire{display:block;width:100vw;margin:18px calc(50% - 50vw) 0;height:70px}
+#trombi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,3vw,36px);margin-top:-22px;align-items:start}
+.pola{position:relative;background:#fff;color:var(--ink);padding:14px 14px 18px;border-radius:4px;box-shadow:0 14px 0 -6px #0000002e;transform-origin:50% 0;transition:transform .35s}
+.pola:nth-child(1){transform:rotate(-3deg)}.pola:nth-child(2){transform:rotate(1.5deg) translateY(14px)}.pola:nth-child(3){transform:rotate(3.5deg)}
+.pola:hover,.pola:focus-within{transform:rotate(0)}
+.pola::before{content:"";position:absolute;top:-20px;left:calc(50% - 8px);width:16px;height:40px;border-radius:4px;background:var(--butter);box-shadow:inset 0 -14px 0 #e3b93f}
+.face{display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:2px;overflow:hidden;background:var(--soft)}
+.face svg,.face img{display:block;width:100%;height:100%;object-fit:cover}
+.pola .nom{font:700 clamp(28px,4vw,38px)/1 Caveat,cursive;margin:12px 0 4px;overflow-wrap:anywhere}
+.titre{display:inline-block;background:var(--butter);border-radius:8px;padding:2px 10px;font-weight:600;font-size:15px}
+.pola p{font-size:15px;margin-top:8px;overflow-wrap:anywhere}.pola .row{margin-top:12px}.pola .b{padding:7px 14px;font-size:15px}
+.vide{text-align:center}.vide .face{display:grid;place-items:center;border:3px dashed var(--line);color:var(--deep)}.vide .face svg{width:46%;height:auto}
+@media(max-width:700px){#trombi{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:24px 28px 22px;margin-top:-46px}.pola{flex:0 0 min(74vw,270px);scroll-snap-align:center}nav{gap:0 14px}nav .b{margin-left:0}}
+</style>
+<nav aria-label="Navigation">
+  <a href="#calendrier">Calendrier</a><a href="#sorties">Sorties</a><a href="#idees">Idées</a>
+  <button class="b" id="btnCouleurs" aria-expanded="false" aria-controls="couleurs"><span class="dot"></span>Couleurs</button>
+</nav>
+<div id="couleurs" hidden>
+  <p class="lab" style="margin-bottom:10px">Couleur du site (sur ton appareil)</p>
+  <div class="row"><div class="row" id="swSite"></div>
+  <label class="pick" for="cSite"><input type="color" id="cSite" value="#9b5cff"><span>Ma couleur à moi</span></label></div>
+</div>
+
+<header id="hero" class="band">
+  <div class="top"><h1>Le club des copines</h1>
+    <a id="alerte" class="calm" href="#communs"><span>Remplissez vos dispos, je vous préviens dès qu’un jour va à tout le monde.</span></a></div>
+  <svg class="wire" viewBox="0 0 1200 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-20 8Q290 82 600 34T1220 10" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3"/><g id="ampoules"></g></svg>
+  <div id="trombi"></div>
+</header>
+<p id="etat" role="status" style="background:var(--butter);padding:10px max(16px,calc((100% - 1160px)/2));font-weight:600" hidden></p>
+
+<style>
+#calendrier{background:#fff}
+.deux{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;margin-top:22px;align-items:start}
+.mois{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.mois strong{font:400 26px/1 Shrikhand,serif;color:var(--deep)}
+.mois .b{width:46px;padding:0;font-size:22px}.mois .b:disabled{opacity:.3;cursor:default}
+.grille{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.grille>span{text-align:center;font-weight:600;font-size:14px;padding:4px 0}
+.j{position:relative;min-height:clamp(54px,8.5vw,80px);border:2px solid transparent;border-radius:14px;background:var(--soft);padding:5px 6px;text-align:left;font-weight:600;display:flex;flex-direction:column;justify-content:space-between}
+.j:hover:not(:disabled){border-color:var(--deep)}.j:disabled{opacity:.38;cursor:default}
+.j.auj{border-color:var(--deep)}.j.tous{background:var(--pink);color:#3a0522}
+.j .pts{display:flex;gap:3px;flex-wrap:wrap}.j .pts i,.cle i{width:clamp(10px,2vw,16px);height:clamp(10px,2vw,16px);border-radius:50%;background:var(--p);border:2px solid #fff;box-shadow:0 0 0 1px #2a124566}
+.j .pts i.m,.cle i.m{background:#fff;border:3px solid var(--p)}
+.j svg{position:absolute;right:5px;top:6px;width:clamp(12px,2.4vw,20px)}
+.j .so{position:absolute;right:5px;bottom:5px;width:clamp(12px,2.2vw,18px);top:auto}
+.cle{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:15px}.cle span{display:inline-flex;gap:6px;align-items:center}.cle i{width:16px;height:16px}
+#communs{background:var(--soft);border-radius:24px;padding:20px}
+#communs li,#communs ul{list-style:none;margin:0;padding:0}#communs li{padding:14px 0;border-top:2px solid var(--line)}#communs ul{margin-top:12px}
+.neuf{background:var(--pink);color:#3a0522;border-radius:8px;padding:1px 8px;font-size:14px;font-weight:600;margin-left:6px}
+.ok{font-size:15px;margin:2px 0 8px}
+@media(max-width:860px){.deux{grid-template-columns:minmax(0,1fr)}#communs{order:-1}}
+</style>
+<section id="calendrier" class="band">
+  <h2>Nos disponibilités</h2>
+  <p id="qui" style="margin-top:8px"></p>
+  <div class="deux">
+    <div>
+      <div class="row" role="group" aria-label="Ce que tu notes" style="margin-bottom:14px">
+        <button class="b" id="pin-y" data-pin="y">Je suis dispo</button><button class="b" id="pin-m" data-pin="m">Peut-être</button><button class="b" id="pin-x" data-pin="x">Effacer</button>
+      </div>
+      <div class="mois"><button class="b" id="prec" aria-label="Mois précédent">‹</button><strong id="nomMois"></strong><button class="b" id="suiv" aria-label="Mois suivant">›</button></div>
+      <div class="grille" id="grille"></div>
+      <div class="cle" id="cle"></div>
+    </div>
+    <aside id="communs" aria-live="polite"></aside>
+  </div>
+</section>
+
+<style>
+#listeSorties{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;margin-top:22px}
+.billet{background:#fff;border-radius:22px;overflow:clip;display:flex;flex-direction:column}
+.billet .t{background:var(--deep);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.billet.val .t{background:var(--pink);color:#3a0522}
+.billet .c{padding:16px 18px;display:grid;gap:10px;border-top:3px dashed var(--soft);flex:1;align-content:start}
+.billet h3{font-size:22px;overflow-wrap:anywhere}.billet p{overflow-wrap:anywhere}
+.billet a{color:var(--deep);font-weight:600;overflow-wrap:anywhere}
+.billet .lien{background:var(--butter);color:var(--ink);text-decoration:none;border-radius:12px;padding:10px 14px}.billet .lien:hover{text-decoration:underline}
+.mini{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:15px}.mini span{border:2px solid var(--p);border-radius:99px;padding:1px 10px}
+.rien{background:#fff;border-radius:22px;padding:28px;grid-column:1/-1}
+</style>
+<section id="sorties" class="band">
+  <div class="row" style="justify-content:space-between"><h2>Les sorties proposées</h2><button class="b p" id="ajoutSortie">Proposer une sortie</button></div>
+  <div id="listeSorties"></div>
+</section>
+
+<style>
+#idees{background:var(--deep);color:#fff}#idees h2{color:#fff}
+#idees .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin:20px 0}
+#idees input,#idees select{color:var(--ink);border-color:#fff}
+#idees .b:not(.p){background:none;border-color:#fff;color:#fff}#idees .b[aria-pressed=true]{background:#fff;color:var(--deep)}
+#idees .b.p{background:var(--pink);border-color:var(--pink);color:#3a0522}
+#tirage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
+.carte{background:#fff;color:var(--ink);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.carte .titre{font-size:14px}.carte h3{font-size:21px}.carte p{flex:1}
+#idees .carte .b{border-color:var(--deep);color:var(--deep)}#idees .carte .b.p{background:var(--deep);color:#fff}
+.carte a{color:var(--deep);font-weight:600}
+@media(max-width:760px){#tirage,#idees .form{grid-template-columns:minmax(0,1fr)}}
+footer{padding:24px 16px;text-align:center;background:var(--deep);color:#fff;border-top:2px solid #ffffff33}
+</style>
+<section id="idees" class="band">
+  <h2>En panne d’idées ?</h2>
+  <p style="margin-top:8px">Dis-moi où et quand. Je tire trois activités de saison, sans reprendre celles déjà proposées.</p>
+  <div class="form">
+    <div><label for="ville"><span>Vous êtes dans quelle ville ?</span><input id="ville" list="villes" placeholder="Ex. Lyon" autocomplete="off" maxlength="60"></label><datalist id="villes"></datalist>
+      <button class="b" id="geo" style="margin-top:8px" hidden>Utiliser ma position</button></div>
+    <label for="quand"><span>Pour quel jour ?</span><input type="date" id="quand"></label>
+    <div><span class="lab">Autour de vous</span><div class="row" id="envs" style="margin-top:6px"></div></div>
+    <div><span class="lab">Envie de</span><div class="row" id="style" style="margin-top:6px"><button class="b" id="st-meme" data-st="meme">Dans nos goûts</button><button class="b" id="st-autre" data-st="autre">Changer un peu</button></div></div>
+  </div>
+  <button class="b p" id="tirer">Tirer trois idées</button>
+  <div id="tirage" aria-live="polite"></div>
+</section>
+<footer>Le club des copines, trois places et pas une de plus.</footer>
+
+<style>
+dialog{border:0;border-radius:26px;padding:24px;width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink);background:#fff}
+dialog::backdrop{background:#1c0838b3}dialog form{display:grid;gap:14px}dialog h2{font-size:30px}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#apercu{width:150px;height:150px;border-radius:24px;overflow:hidden;flex:none}#apercu svg,#apercu img{width:100%;height:100%;object-fit:cover;display:block}
+#toast{position:fixed;inset:auto auto 20px 50%;margin:0;transform:translateX(-50%);z-index:20;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:#fff;border:3px solid var(--pink);border-radius:18px;padding:12px 20px;font-weight:600}
+.err{color:#b0003a;font-weight:600}
+.photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#sApercu:not(:empty){margin-top:10px}
+.photos button{position:relative;padding:0;border:0;border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--soft)}
+.photos img{width:100%;height:100%;object-fit:cover;display:block}
+.photos b{position:absolute;inset:0;display:grid;place-items:center;background:#2a1245a6;color:#fff;font-size:20px}
+.photos i{position:absolute;right:4px;top:4px;background:#fff;border-radius:8px;padding:0 8px;font:600 13px/22px Figtree,sans-serif}
+#dPhoto{width:min(860px,calc(100vw - 24px));padding:16px}#dPhoto p{margin:10px 0;font-weight:600}
+#grande{display:block;width:100%;max-height:68dvh;object-fit:contain;background:var(--soft);border-radius:16px}
+@media(max-width:480px){.f2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<dialog id="dProfil" aria-labelledby="tProfil"><form id="fProfil">
+  <h2 id="tProfil">Mon polaroid</h2>
+  <div class="row" style="gap:18px;flex-wrap:nowrap"><div id="apercu"></div>
+    <div class="row"><button type="button" class="b p" id="hasard">Au hasard</button><label class="b" for="photo" style="cursor:pointer">Mettre une photo<input type="file" id="photo" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label><button type="button" class="b" id="sansPhoto" hidden>Retirer la photo</button></div></div>
+  <div class="f2" id="reglages"></div>
+  <div class="f2"><label for="pNom"><span>Prénom ou surnom</span><input id="pNom" maxlength="24" required></label>
+  <label for="pTitre"><span>Titre officiel</span><input id="pTitre" maxlength="40"></label>
+  <label for="pHumeur"><span>Humeur du moment</span><input id="pHumeur" maxlength="60" placeholder="Ex. besoin de plage"></label>
+  <label for="pTalent"><span>Talent caché</span><input id="pTalent" maxlength="60" placeholder="Ex. trouver le meilleur brunch"></label></div>
+  <div><span class="lab" style="margin-bottom:8px">Ma couleur</span><div class="row"><div class="row" id="swProfil"></div><label class="pick" for="cProfil"><input type="color" id="cProfil" value="#ff5fa8"><span>Autre couleur</span></label></div></div>
+  <div class="row"><button class="b p">Enregistrer</button><button type="button" class="b" data-close>Annuler</button><button type="button" class="b q" id="supProfil">Supprimer ce profil</button></div>
+</form></dialog>
+<dialog id="dSortie" aria-labelledby="tSortie"><form id="fSortie">
+  <h2 id="tSortie">Proposer une sortie</h2>
+  <label for="sNom"><span>On fait quoi ?</span><input id="sNom" maxlength="80" required placeholder="Ex. brunch puis friperies"></label>
+  <label for="sCat"><span>Type</span><select id="sCat"></select></label>
+  <div class="f2"><label for="sDate"><span>Quel jour ? (facultatif)</span><input type="date" id="sDate"></label><label for="sHeure"><span>À quelle heure ? (facultatif)</span><input type="time" id="sHeure"></label></div>
+  <div class="row" id="sDates"></div>
+  <label for="sLieu"><span>Où ?</span><input id="sLieu" maxlength="80"></label>
+  <label for="sMaps"><span>Lien Google Maps</span><input id="sMaps" inputmode="url" maxlength="1500" placeholder="Laisse vide : je le crée avec le lieu"></label>
+  <div><button type="button" class="b" id="sJoindre">Joindre des photos</button><div class="photos" id="sApercu"></div></div>
+  <label for="sLiens"><span>Autres liens (un par ligne, 6 maximum)</span><textarea id="sLiens" rows="3" maxlength="2500" placeholder="https://…"></textarea></label>
+  <label for="sNote"><span>Un petit mot</span><textarea id="sNote" rows="2" maxlength="300"></textarea></label>
+  <p class="err" id="sErr" role="alert" hidden></p>
+  <div class="row"><button class="b p">Enregistrer</button><button type="button" class="b" data-close>Annuler</button></div>
+</form></dialog>
+<input type="file" id="fichiers" accept="image/*" multiple hidden aria-label="Choisir des photos">
+<dialog id="dPhoto" aria-label="Photos de la sortie"><img id="grande" alt=""><p id="legende"></p>
+  <div class="row"><button class="b" id="phAvant">Précédente</button><button class="b" id="phApres">Suivante</button><button class="b q" id="phSup">Supprimer</button><button class="b p" data-close>Fermer</button></div></dialog>
+<div id="toast" role="status" popover="manual"></div>
+
+<script>
+{
+/* ========== 1. RÉGLAGES FACILES À CHANGER ========== */
+const MAX = 3;                                   // nombre de profils
+const COULEURS = ['#9b5cff','#c77dff','#6c4bd8','#ff5fa8','#ff8fc7','#d6336c','#4f8cff','#ff9d5c'];
+const TITRES = ['Reine du retard','Ministre des potins','Capitaine brunch','DJ officielle','Cheffe des selfies','Experte en « j’arrive »','Championne du dernier verre','Gardienne des goûters','Diva du karaoké','Présidente du shopping'];
+const CATS = ['Gourmand','Culture','Nature','Sport','Créatif','Détente','Soirée','Shopping'];
+const ENVS = {ville:'Grande ville',mer:'Mer',montagne:'Montagne',nature:'Campagne et nature'};
+// ville: [latitude, longitude, environnements]
+const VILLES = {Paris:[48.86,2.35,'ville'],Marseille:[43.3,5.37,'ville mer nature'],Lyon:[45.76,4.84,'ville'],Toulouse:[43.6,1.44,'ville'],Nice:[43.7,7.27,'ville mer montagne'],Nantes:[47.22,-1.55,'ville nature'],Montpellier:[43.61,3.88,'ville mer'],Strasbourg:[48.57,7.75,'ville nature'],Bordeaux:[44.84,-0.58,'ville nature'],Lille:[50.63,3.06,'ville'],Rennes:[48.11,-1.68,'ville nature'],Reims:[49.26,4.03,'ville nature'],Toulon:[43.12,5.93,'ville mer'],'Saint-Étienne':[45.44,4.39,'ville nature'],'Le Havre':[49.49,.11,'ville mer'],Grenoble:[45.19,5.72,'ville montagne'],Dijon:[47.32,5.04,'ville nature'],Angers:[47.47,-.55,'ville nature'],Nîmes:[43.84,4.36,'ville nature'],'Clermont-Ferrand':[45.78,3.08,'ville montagne'],Brest:[48.39,-4.49,'ville mer'],Tours:[47.39,.69,'ville nature'],Annecy:[45.9,6.13,'montagne nature'],Metz:[49.12,6.18,'ville nature'],Nancy:[48.69,6.18,'ville nature'],Rouen:[49.44,1.1,'ville nature'],Caen:[49.18,-.37,'ville mer'],Orléans:[47.9,1.9,'ville nature'],Perpignan:[42.7,2.9,'ville mer'],Biarritz:[43.48,-1.56,'mer nature'],'La Rochelle':[46.16,-1.15,'ville mer'],Avignon:[43.95,4.81,'ville nature'],'Aix-en-Provence':[43.53,5.45,'ville nature'],Pau:[43.3,-.37,'ville montagne'],Chambéry:[45.56,5.92,'montagne nature'],Ajaccio:[41.92,8.74,'mer montagne'],Bruxelles:[50.85,4.35,'ville'],Genève:[46.2,6.14,'ville montagne'],Luxembourg:[49.61,6.13,'ville nature']};
+// idée : [titre, type, environnements ('' = partout), mois ('' = toute l'année), description, recherche sur la carte]
+const HIVER='12 1 2',PRINT='3 4 5',ETE='6 7 8',AUT='9 10 11',CHAUD='5 6 7 8 9',DOUX='4 5 6 7 8 9 10',FROID='11 12 1 2 3';
+const IDEES = [
+['Brunch à rallonge','Gourmand','','','On réserve une grande table et on commande tout à partager.','brunch'],
+['Atelier céramique','Créatif','','','Chacune peint ou tourne sa tasse, et on les échange à la fin.','atelier céramique'],
+['Escape game','Culture','ville','','Une heure pour sortir, zéro minute pour se disputer.','escape game'],
+['Soirée karaoké en box privée','Soirée','ville','','Chacune impose une chanson aux deux autres.','karaoké box privée'],
+['Tournée des friperies','Shopping','ville','','Défi : la plus belle tenue pour moins de 20 euros.','friperie'],
+['Hammam et thé à la menthe','Détente','',FROID,'Deux heures au chaud, téléphones au vestiaire.','hammam spa'],
+['Patinoire puis chocolat chaud','Sport','',HIVER,'Celle qui tombe le plus choisit le café d’après.','patinoire'],
+['Raclette party','Gourmand','',FROID,'Une apporte le fromage, une la charcuterie, une les pommes de terre.','fromagerie'],
+['Fondue dans un chalet','Gourmand','montagne',FROID,'Une bonne marche avant pour mériter le fromage.','restaurant fondue'],
+['Balade en raquettes','Nature','montagne','12 1 2 3','Un sentier facile, un thermos et beaucoup de photos.','location raquettes à neige'],
+['Descente en luge','Sport','montagne','12 1 2 3','La course compte double si tout le monde crie.','piste de luge'],
+['Salon de thé et jeux de société','Détente','',FROID,'Une grande théière et un jeu que personne ne connaît.','bar à jeux'],
+['Goûter galette des rois maison','Gourmand','','1','Trois galettes, trois recettes, un vote.','boulangerie galette des rois'],
+['Marché de Noël','Shopping','','12','Pain d’épices, lumières et un petit cadeau tiré au sort.','marché de Noël'],
+['Balade des illuminations','Culture','ville','12','On suit les vitrines à la tombée de la nuit.','illuminations centre-ville'],
+['Balade sur la plage en gros pull','Nature','mer','10 11 12 1 2 3','Vent dans les cheveux, puis crêpes face aux vagues.','plage'],
+['Dégustation d’huîtres au port','Gourmand','mer','11 12 1 2','Ou de frites pour celles qui n’aiment pas ça.','dégustation huîtres'],
+['Musée puis café débrief','Culture','ville','','Chacune élit son œuvre préférée et la défend.','musée'],
+['Cinéma et critique à chaud','Culture','','','Popcorn d’abord, avis tranchés ensuite.','cinéma'],
+['Cours de danse d’essai','Sport','','','Salsa, heels ou rock : on choisit celle qui fait le plus peur.','cours de danse'],
+['Spectacle de stand-up','Soirée','ville','','On évite le premier rang. Ou pas.','comedy club'],
+['Bowling en tenue rétro','Sport','','','La perdante paie les frites.','bowling'],
+['Blind test au bar','Soirée','ville','','Nom d’équipe ridicule obligatoire.','bar blind test'],
+['Atelier pâtisserie','Créatif','','','On repart avec une boîte pleine et de la farine partout.','cours de pâtisserie'],
+['Manucure à trois','Détente','','','Chacune choisit la couleur d’une autre.','salon manucure'],
+['Shooting photo entre copines','Créatif','','','Trois lieux, trois tenues, une photo gagnante pour le trombinoscope.','jardin remarquable'],
+['Pique-nique au parc','Gourmand','',CHAUD,'Nappe, fraises et enceinte à petit volume.','parc'],
+['Chasse aux arbres en fleurs','Nature','','3 4 5','On cherche les plus beaux arbres roses du coin.','jardin botanique'],
+['Cueillette à la ferme','Nature','nature ville','5 6 7 8 9','Fraises, framboises ou tournesols selon la saison.','cueillette à la ferme'],
+['Balade à vélo et goûter','Sport','',DOUX,'Un parcours plat, un arrêt glace au milieu.','location vélo'],
+['Vide-grenier du dimanche','Shopping','','4 5 6 7 8 9 10','Réveil tôt, café à emporter, bonnes affaires.','vide-grenier brocante'],
+['Journée plage et beach-volley','Sport','mer','6 7 8 9','Les perdantes vont chercher les glaces.','plage'],
+['Paddle au lever du soleil','Sport','mer','6 7 8 9','Dur au réveil, magnifique une fois sur l’eau.','location paddle'],
+['Apéro coucher de soleil','Soirée','mer',CHAUD,'On s’installe une heure avant, face à l’eau.','bar de plage'],
+['Baignade au lac','Nature','montagne nature','6 7 8 9','Serviettes, pastèque et zone de baignade surveillée.','lac baignade surveillée'],
+['Randonnée avec vue','Nature','montagne nature','5 6 7 8 9 10','Deux à trois heures, pique-nique au sommet.','sentier de randonnée'],
+['Cinéma en plein air','Soirée','','6 7 8 9','Plaids, coussins et bonbons en vrac.','cinéma plein air'],
+['Rooftop en robe d’été','Soirée','ville',CHAUD,'On y va pour la vue, on reste pour les potins.','rooftop bar'],
+['Festival ou concert en plein air','Soirée','','6 7 8','On compare les programmes et chacune propose un nom.','concert plein air'],
+['Tyroliennes et accrobranche','Sport','',DOUX,'Des cris garantis dès le deuxième atelier.','accrobranche'],
+['Canoë entre filles','Sport','nature','5 6 7 8 9','Prévoir un change complet, vraiment.','location canoë kayak'],
+['Balade en forêt d’automne','Nature','',AUT,'Feuilles rousses, bottes et chocolat chaud.','forêt promenade'],
+['Citrouilles et film d’horreur','Créatif','','10','On creuse, on allume les bougies, on se cache sous le plaid.','ferme citrouilles'],
+['Visite d’un vignoble','Gourmand','nature','4 5 6 7 8 9 10','Balade dans les vignes et dégustation, avec une conductrice désignée.','visite vignoble'],
+['Visite de village et déjeuner','Culture','nature mer montagne',DOUX,'On choisit un joli village à moins d’une heure.','plus beaux villages'],
+['Marché puis cuisine ensemble','Gourmand','','','Chacune achète un ingrédient surprise.','marché alimentaire'],
+['Séance de yoga et jus frais','Détente','','','Une séance d’essai douce, puis papotage.','studio yoga'],
+['Journée thermes','Détente','montagne nature',FROID,'Bain chaud dehors, air froid sur le nez.','bains thermaux'],
+['Soirée pyjama à thème','Soirée','',FROID,'Masques, vieux films et matelas au salon.','location de films masque beauté']];
+
+/* ========== 2. PETITS OUTILS ========== */
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const hex=(v,d='#9b5cff')=>/^#[0-9a-f]{6}$/i.test(v)?v:d;
+const ent=(v,n)=>Math.abs(Math.trunc(+v)||0)%n;
+const rnd=n=>Math.floor(Math.random()*n);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const estDate=s=>/^\d{4}-\d\d-\d\d$/.test(s);
+const jour=s=>{const[a,m,j]=s.split('-').map(Number);return new Date(a,m-1,j)};
+const joli=s=>estDate(s)?jour(s).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):'';
+const auj=()=>iso(new Date());
+const loc={get(k,d){try{return JSON.parse(localStorage.getItem('copines-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('copines-'+k,JSON.stringify(v));return true}catch{return false}}};
+const COEUR='<svg viewBox="0 0 24 22" aria-hidden="true"><path fill="currentColor" d="M12 21C-6 9 4-3 12 5c8-8 18 4 0 16Z"/></svg>';
+const ETOILE='<svg class="so" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 1 3.2 7.4 8 .7-6 5.3 1.8 7.9L12 18l-7 4.3 1.8-7.9-6-5.3 8-.7Z"/></svg>';
+// Remplace un bloc seulement s'il a changé, sans perdre le focus clavier
+function pose(el,h){if(el._h===h)return;const f=document.activeElement?.id;el._h=h;el.innerHTML=h;if(f&&document.activeElement===document.body)$(f)?.focus({preventScroll:true})}
+let tt;function toast(m){const t=$('toast');t.textContent=m;try{t.hidePopover();t.showPopover()}catch{}clearTimeout(tt);tt=setTimeout(()=>{try{t.hidePopover()}catch{}},5000)}
+
+/* ========== 3. COULEURS ========== */
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const lum=a=>a.map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+// Fonce la couleur jusqu'à ce que le texte blanc soit bien lisible dessus
+function fonce(h,cible=8){let a=rgb(h);for(let i=0;i<60&&1.05/(lum(a)+.05)<cible;i++)a=a.map((v,k)=>v*.93+[28,8,56][k]*.07);return'rgb('+a.map(Math.round)+')'}
+function theme(c){c=hex(c);const s=document.documentElement.style;s.setProperty('--c',c);s.setProperty('--deep',fonce(c));$('cSite').value=c;pastilles('swSite',c);loc.set('theme',c)}
+function pastilles(id,c){pose($(id),COULEURS.map((k,i)=>`<button type="button" class="sw" id="${id}-${i}" data-c="${k}" style="background:${k}" aria-label="Couleur ${i+1}" aria-pressed="${k===c}"></button>`).join(''))}
+
+/* ========== 4. AVATARS DESSINÉS ========== */
+const PEAUX=['#ffe0cc','#f6c7a3','#d99b6c','#a86a42','#6b3f2a'],CHEV=['#2b1a1a','#6b3a1e','#b5651d','#f0c36a','#c43d2b','#ff7ac0','#8b5cf6'];
+const OPT={peau:['Peau',PEAUX.length],coif:['Coiffure',6,['Longs','Carré','Bouclés','Chignon','Couettes','Voile']],chev:['Couleur cheveux ou voile',CHEV.length],exp:['Expression',4,['Sourire','Clin d’œil','Fou rire','Bisou']],acc:['Accessoire',5,['Aucun','Lunettes','Nœud','Couronne','Fleur']]};
+function avatar(p){
+ const f=hex(p.couleur,'#ff5fa8'),s=PEAUX[ent(p.peau,5)],h=CHEV[ent(p.chev,7)],k=ent(p.coif,6),e=ent(p.exp,4),a=ent(p.acc,5),noir='#2a1245';
+ const cap=`<path d="M52 104C44 28 156 28 148 104Z" fill="${h}"/>`;
+ const dos=[`<path d="M50 100C42 26 158 26 150 100L160 186Q100 200 40 186Z" fill="${h}"/>`,`<path d="M50 96C42 28 158 28 150 96L156 136Q100 152 44 136Z" fill="${h}"/>`,[[60,72],[82,48],[112,44],[140,66],[152,98],[150,130],[50,100],[50,132]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="27" fill="${h}"/>`).join(''),`<circle cx="100" cy="30" r="24" fill="${h}"/>`+cap,`<ellipse cx="38" cy="112" rx="19" ry="38" fill="${h}"/><ellipse cx="162" cy="112" rx="19" ry="38" fill="${h}"/>`+cap,''][k];
+ const corps=`<path d="M34 204C38 164 74 154 100 154s62 10 66 50Z" fill="#fff"/><path d="M34 204C38 164 74 154 100 154Z" fill="#0001"/><rect x="87" y="126" width="26" height="36" rx="12" fill="${s}"/><path d="M87 142q13 12 26 0v6q-13 12-26 0Z" fill="#0002"/>`;
+ const voile=k===5?`<path d="M46 104C38 24 162 24 154 104c2 34 12 54 4 84-38 14-78 14-116 0-8-30 2-50 4-84Z" fill="${h}"/><path d="M62 150q40 34 82-4" fill="none" stroke="#0003" stroke-width="4"/>`:'';
+ const visage=`<ellipse cx="100" cy="100" rx="41" ry="45" fill="${s}"/><circle cx="74" cy="113" r="8" fill="#ff5fa8" opacity=".45"/><circle cx="126" cy="113" r="8" fill="#ff5fa8" opacity=".45"/>`;
+ const frange=k===5?`<path d="M58 88C62 44 138 44 142 88 126 62 74 62 58 88Z" fill="${h}"/>`:`<path d="M57 96C52 44 148 44 143 96 130 88 114 78 106 64 98 80 78 92 57 96Z" fill="${h}"/>`;
+ const oeil=(x,c)=>c?`<path d="M${x-8} 101q8-9 16 0" fill="none" stroke="${noir}" stroke-width="4" stroke-linecap="round"/>`:`<ellipse cx="${x}" cy="100" rx="5" ry="6.5" fill="${noir}"/><circle cx="${x+2}" cy="97" r="2" fill="#fff"/><path d="M${x-8} 95l-4-4" stroke="${noir}" stroke-width="3" stroke-linecap="round"/>`;
+ const yeux=oeil(83,e===2)+oeil(117,e===1||e===2);
+ const bouche=[`<path d="M88 121q12 13 24 0" fill="none" stroke="#a3123f" stroke-width="4" stroke-linecap="round"/>`,`<path d="M88 121q14 11 24-2" fill="none" stroke="#a3123f" stroke-width="4" stroke-linecap="round"/>`,`<path d="M84 117h32q-3 21-16 21t-16-21Z" fill="#a3123f"/><path d="M87 117h26v5H87Z" fill="#fff"/>`,`<path d="M100 119c5-7 13 1 0 11-13-10-5-18 0-11Z" fill="#e0246a"/>`][e];
+ const access=['',`<g fill="#fff5" stroke="${noir}" stroke-width="4"><circle cx="82" cy="101" r="15"/><circle cx="118" cy="101" r="15"/><path d="M97 100h6"/></g>`,`<g transform="translate(134 54) rotate(18)" fill="#ff3f95"><path d="M0 0-24-14v28ZM0 0l24-14v28Z"/><circle r="7" fill="#c81a6a"/></g>`,`<path d="M68 56l-6-32 20 15 18-23 18 23 20-15-6 32Z" fill="#ffd23f"/><path d="M68 56h64v-7H67Z" fill="#e0a800"/><circle cx="100" cy="42" r="5" fill="#ff3f95"/>`,`<g transform="translate(64 62)">${[0,72,144,216,288].map(r=>`<circle cx="0" cy="-10" r="8" fill="#fff" stroke="#ffb3d6" stroke-width="2" transform="rotate(${r})"/>`).join('')}<circle r="6" fill="#ffd23f"/></g>`][a];
+ return`<svg viewBox="0 0 200 200" role="img" aria-label="Portrait"><rect width="200" height="200" fill="${f}"/><circle cx="100" cy="104" r="86" fill="#fff" opacity=".28"/>${dos}${corps}${voile}${visage}${yeux}${bouche}${frange}${access}</svg>`}
+const photoOk=p=>typeof p==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p);
+const portrait=p=>photoOk(p.photo)?`<img alt="Portrait" src="${p.photo}">`:avatar(p);
+
+/* ========== 5. DONNÉES ==========
+   Sur claude.ai : base partagée en direct entre les personnes invitées.
+   Ailleurs : tout est gardé dans ce navigateur (localStorage). */
+const COLS=['profils','dispos','oks','sorties','votes','photos'];
+const D=Object.fromEntries(COLS.map(c=>[c,{}]));
+let base=null,mode='attente';const recu=new Set();
+function etat(m){$('etat').textContent=m;$('etat').hidden=!m}
+function branche(b){base=b;mode='partage';
+ const lent=setTimeout(()=>etat('Les données tardent à arriver. Vérifie ta connexion.'),10000);
+ COLS.forEach(c=>{let q=b.collection(c);if(c==='dispos'||c==='oks')q=q.where('d','>=',auj());
+  q.onSnapshot(s=>{D[c]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache)recu.add(c);if(recu.size===COLS.length){clearTimeout(lent);etat('')}rendre()},
+  ()=>{clearTimeout(lent);etat('La connexion aux données partagées est coupée. Recharge la page pour réessayer.')})})}
+function local(){mode='local';const s=loc.get('donnees',{});COLS.forEach(c=>{D[c]=s[c]||{};recu.add(c)});
+ etat(window.claude?'Mode essai : connecte-toi à Claude pour partager. Ici, tout reste sur ton appareil.':'');rendre()}
+async function ecrire(c,id,v){
+ if(mode==='attente'||(mode==='partage'&&!recu.has(c))){toast('Un instant, les données arrivent.');return false}
+ if(mode==='local'){const av=D[c][id];v?D[c][id]=v:delete D[c][id];const ok=loc.set('donnees',D);if(!ok&&v){av?D[c][id]=av:delete D[c][id];toast('Plus assez de place sur cet appareil.')}rendre();return ok||!v}
+ try{const r=base.doc(c+'/'+id);await(v?r.set(v):r.delete());return true}
+ catch(e){toast(e?.code==='invalid_argument'?'Tu peux regarder mais pas modifier. Demande un accès Éditeur.':'Pas enregistré. Réessaie dans un instant.');return false}}
+let stock=Promise.resolve(null); // stockage des photos
+async function demarre(){if(!window.claude?.use)return local();
+ stock=window.claude.use('assets').catch(()=>null);
+ const l=setTimeout(()=>mode==='attente'&&etat('Connexion aux données partagées…'),3000);
+ let b=null;try{b=await window.claude.use('db')}catch{}clearTimeout(l);etat('');b?branche(b):local()}
+
+/* ========== 6. CALCULS ========== */
+let moi=loc.get('moi',null),pinceau='y',vue=new Date(new Date().getFullYear(),new Date().getMonth()+(new Date().getDate()>28?1:0),1); // en toute fin de mois, on ouvre le mois suivant
+const SLOTS=Array.from({length:MAX},(_,i)=>'p'+(i+1));
+const profils=()=>SLOTS.filter(s=>D.profils[s]).map(s=>({id:s,...D.profils[s]}));
+const nom=id=>D.profils[id]?.nom||'Quelqu’un';
+const dispo=(p,d)=>D.dispos[p+'_'+d]?.s;
+function joursOu(test){const P=profils();if(P.length<2)return[];return[...new Set(Object.values(D.dispos).map(x=>x.d))].filter(d=>estDate(d)&&d>=auj()&&test(P.filter(p=>dispo(p.id,d)==='y').length,P.length)).sort()}
+const communs=()=>joursOu((n,t)=>n===t);
+const presque=()=>joursOu((n,t)=>t>2&&n===t-1);
+const pret=()=>COLS.every(c=>recu.has(c));
+const liste=a=>new Intl.ListFormat('fr').format(a);
+function profilRequis(){if(D.profils[moi])return true;toast(profils().length?'Dis-moi d’abord qui tu es : touche « C’est moi » sous ton polaroid.':'Crée d’abord ton polaroid.');$('hero').scrollIntoView();return false}
+
+/* ========== 7. AFFICHAGE ========== */
+function rendre(){
+ const P=profils();if(moi&&recu.has('profils')&&!D.profils[moi]&&mode!=='attente'){moi=null;loc.set('moi',null)}
+ pose($('trombi'),SLOTS.map((s,i)=>{const p=D.profils[s];
+  if(!p)return`<article class="pola vide"><button class="face" id="new-${s}" data-new="${s}" aria-label="Créer le profil ${i+1}"><svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><circle cx="30" cy="20" r="12"/><path d="M8 54c2-16 12-20 22-20s20 4 22 20"/></svg></button><div class="nom">Place libre</div><p>Pour une copine qui dit toujours oui.</p><div class="row" style="justify-content:center"><button class="b p" id="cre-${s}" data-new="${s}">Créer mon profil</button></div></article>`;
+  return`<article class="pola"><button class="face" id="face-${s}" data-face="${s}" aria-label="Changer l’expression de ${esc(p.nom)}">${portrait(p)}</button><div class="nom">${esc(p.nom)}</div>${p.titre?`<span class="titre">${esc(p.titre)}</span>`:''}${p.humeur?`<p><b>Humeur :</b> ${esc(p.humeur)}</p>`:''}${p.talent?`<p><b>Talent caché :</b> ${esc(p.talent)}</p>`:''}<div class="row">${moi===s?`<button class="b p" id="mod-${s}" data-mod="${s}">Modifier</button>`:`<button class="b" id="moi-${s}" data-moi="${s}">C’est moi</button>`}</div></article>`}).join(''));
+
+ // Alerte
+ const C=communs(),A=$('alerte');A.className=C.length?'':'calm';
+ pose(A,C.length?COEUR+`<span>${C.length===1?'Un jour vous va à toutes':C.length+' jours vous vont à toutes'} : ${esc(C.slice(0,2).map(joli).join(', '))}${C.length>2?'…':''}</span>`:'<span>Remplissez vos dispos, je vous préviens dès qu’un jour va à tout le monde.</span>');
+ document.title=(C.length?`(${C.length}) `:'')+'Le club des copines';
+ if(pret()){const vus=loc.get('vus',[]),n=C.filter(d=>!vus.includes(d));if(n.length){toast('Nouveau jour en commun : '+joli(n[0])+(n.length>1?` et ${n.length-1} de plus`:''));n.forEach(d=>neufs.add(d))}if(n.length||vus.length!==C.length)loc.set('vus',C)}
+
+ // Jours en commun
+ const Q=presque();
+ pose($('communs'),`<h3>Jours en commun</h3>`+(C.length?`<ul>${C.slice(0,8).map(d=>{const o=P.filter(p=>D.oks[p.id+'_'+d]),tous=o.length===P.length,mien=!!D.oks[moi+'_'+d];
+   return`<li><strong>${esc(joli(d))}</strong>${neufs.has(d)?'<span class="neuf">Nouveau</span>':''}<p class="ok">${tous?'Validé par tout le monde !':o.length?'OK pour '+esc(liste(o.map(p=>p.nom))):'En attente de vos OK'}</p><div class="row"><button class="b ${mien?'':'p'}" id="ok-${d}" data-ok="${d}" aria-pressed="${mien}">${mien?'OK donné':'OK pour moi'}</button><button class="b" id="pr-${d}" data-prop="${d}">Proposer une sortie</button></div></li>`}).join('')}</ul>${C.length>8?`<p>Et ${C.length-8} autres dans le calendrier.</p>`:''}`
+   :`<p style="margin-top:8px">${P.length<2?'Il faut au moins deux profils pour comparer vos agendas.':'Pas encore de jour où tout le monde est dispo. Ajoutez quelques dates.'}</p>`)
+  +(Q.length?`<h3 style="margin-top:18px">Il en manque une</h3><ul>${Q.slice(0,4).map(d=>{const m=P.find(p=>dispo(p.id,d)!=='y');return`<li>${esc(joli(d))} : ${esc(m.nom)} ${dispo(m.id,d)==='m'?'dit peut-être':'n’a pas dit oui'}</li>`}).join('')}</ul>`:''));
+
+ // Calendrier
+ $('qui').textContent=D.profils[moi]?`Tu remplis pour ${nom(moi)}. Choisis une réponse, puis touche les jours.`:'Crée ton polaroid ou touche « C’est moi », puis remplis tes jours.';
+ document.querySelectorAll('[data-pin]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pin===pinceau));
+ $('nomMois').textContent=vue.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+ const n0=new Date();$('prec').disabled=vue<=n0;$('suiv').disabled=vue>=new Date(n0.getFullYear()+1,n0.getMonth(),1);
+ let h=['lun.','mar.','mer.','jeu.','ven.','sam.','dim.'].map((x,i)=>`<span>${x}</span>`).join('');
+ const dec=(vue.getDay()+6)%7,nb=new Date(vue.getFullYear(),vue.getMonth()+1,0).getDate(),so=new Set(Object.values(D.sorties).map(s=>s.date));
+ for(let j=1;j<=nb;j++){const d=iso(new Date(vue.getFullYear(),vue.getMonth(),j)),r=P.filter(p=>dispo(p.id,d)),t=C.includes(d);
+  const lu=joli(d)+(r.length?', '+r.map(p=>p.nom+(dispo(p.id,d)==='y'?' dispo':' peut-être')).join(', '):'')+(so.has(d)?', sortie proposée':'');
+  h+=`<button class="j${t?' tous':''}${d===auj()?' auj':''}" id="d-${d}" data-d="${d}" ${j===1?`style="grid-column-start:${dec+1}"`:''} ${d<auj()?'disabled':''} aria-label="${esc(lu)}" title="${esc(lu)}">${j}${t?COEUR:''}${so.has(d)?ETOILE:''}<span class="pts">${r.map(p=>`<i class="${dispo(p.id,d)==='m'?'m':''}" style="--p:${hex(p.couleur)}"></i>`).join('')}</span></button>`}
+ pose($('grille'),h);
+ pose($('cle'),P.map(p=>`<span><i style="--p:${hex(p.couleur)}"></i>${esc(p.nom)}</span>`).join('')+(P.length?`<span><i class="m" style="--p:#77658c"></i>Rond vide : peut-être</span><span>Case rose : tout le monde est dispo</span><span>Étoile : sortie proposée</span>`:''));
+
+ // Sorties
+ const S=Object.entries(D.sorties).map(([id,s])=>({id,...s})).sort((a,b)=>{const x=(a.date||'9')+(a.heure||'99'),y=(b.date||'9')+(b.heure||'99');return x<y?-1:x>y?1:(b.cree||0)-(a.cree||0)});
+ pose($('listeSorties'),S.map(s=>{const v=P.filter(p=>D.votes[s.id+'_'+p.id]),val=P.length>1&&v.length===P.length,mien=!!D.votes[s.id+'_'+moi],id=esc(s.id);
+  const L=(Array.isArray(s.liens)?s.liens:[]).filter(u=>typeof u==='string'&&u.startsWith('https://'));
+  const https=u=>typeof u==='string'&&u.startsWith('https://')?u:'',plan=https(s.maps)||(s.lieu?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.lieu):''),album=https(s.photos);
+  return`<article class="billet${val?' val':''}"><div class="t"><span>${s.date?esc(joli(s.date)):'Date à choisir'}${/^\d\d:\d\d$/.test(s.heure)?' à '+s.heure.replace(':','h'):''}</span><span>${val?'Validée !':esc(s.cat)}</span></div><div class="c"><h3>${esc(s.nom)}</h3>${s.lieu?`<p>${esc(s.lieu)}</p>`:''}${s.note?`<p>${esc(s.note)}</p>`:''}${plan||album?`<div class="row">${plan?`<a class="lien" href="${esc(plan)}" target="_blank" rel="noopener noreferrer">Ouvrir dans Google Maps</a>`:''}${album?`<a class="lien" href="${esc(album)}" target="_blank" rel="noopener noreferrer">Album photo</a>`:''}</div>`:''}${L.map(u=>{let t=u;try{t=new URL(u).hostname.replace(/^www\./,'')}catch{}return`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Voir sur ${esc(t)}</a>`}).join('')}${vignettes(s.id)}<div class="mini">${v.length?'Partantes : '+v.map(p=>`<span style="--p:${hex(p.couleur)}">${esc(p.nom)}</span>`).join(''):'Personne n’a encore répondu'}</div><div class="row"><button class="b ${mien?'':'p'}" id="v-${id}" data-vote="${id}" aria-pressed="${mien}">${mien?'Partante':'Je suis partante'}</button><button class="b" id="j-${id}" data-joindre="${id}">Joindre des photos</button><button class="b" id="e-${id}" data-edit="${id}">Modifier</button><button class="b q" id="s-${id}" data-sup="${id}">Supprimer</button></div><p style="font-size:14px">Proposée par ${esc(nom(s.par))}</p></div></article>`}).join('')
+  ||'<div class="rien"><h3>Rien de prévu pour l’instant</h3><p style="margin-top:6px">Ajoute une idée avec ses liens (restaurant, billetterie, vidéo), ou laisse le hasard choisir juste en dessous.</p></div>');
+}
+const neufs=new Set();
+
+/* ========== 8. ACTIONS ========== */
+const suppr=new Map(); // double appui pour supprimer
+function sur(b){if(suppr.has(b.id)){suppr.delete(b.id);return true}const t=b.textContent;b.textContent='Touche encore pour confirmer';suppr.set(b.id,1);setTimeout(()=>{suppr.delete(b.id);if(b.isConnected)b.textContent=t},4000);return false}
+document.addEventListener('click',async ev=>{
+ const b=ev.target.closest('button');if(!b)return;const x=b.dataset;
+ if(x.new){if(mode==='attente'||!recu.has('profils'))return toast('Un instant, les données arrivent.');ouvreProfil(x.new)}
+ else if(x.mod)ouvreProfil(x.mod);
+ else if(x.moi){moi=x.moi;loc.set('moi',moi);rendre();toast('Coucou '+nom(moi)+' !')}
+ else if(x.face){const p=D.profils[x.face];if(photoOk(p.photo)){b.animate?.([{transform:'rotate(0)'},{transform:'rotate(6deg)'},{transform:'rotate(-6deg)'},{transform:'rotate(0)'}],400)}else{b._e=((b._e??ent(p.exp,4))+1)%4;b.innerHTML=avatar({...p,exp:b._e})}}
+ else if(x.pin){pinceau=x.pin;rendre()}
+ else if(x.d){if(!profilRequis())return;const id=moi+'_'+x.d,s=dispo(moi,x.d);const v=pinceau==='x'||s===pinceau?null:{p:moi,d:x.d,s:pinceau};if(!v&&!s)return;
+   if(await ecrire('dispos',id,v)&&v?.s!=='y'&&D.oks[id])ecrire('oks',id,null)}
+ else if(x.ok){if(!profilRequis())return;const id=moi+'_'+x.ok;ecrire('oks',id,D.oks[id]?null:{p:moi,d:x.ok})}
+ else if(x.prop)ouvreSortie(null,{date:x.prop});
+ else if(x.vote){if(!profilRequis())return;const id=x.vote+'_'+moi;ecrire('votes',id,D.votes[id]?null:{p:moi})}
+ else if(x.edit)ouvreSortie(x.edit,D.sorties[x.edit]);
+ else if(x.joindre){if(!profilRequis())return;cible=x.joindre;$('fichiers').click()}
+ else if(x.voir){vues=x.voir;rang=+x.rang;montrePhoto();$('dPhoto').showModal()}
+ else if(x.otej){URL.revokeObjectURL(joints[x.otej].u);joints.splice(x.otej,1);montreJoints()}
+ else if(x.sup){if(!sur(b))return;const ph=photosDe(x.sup);if(await ecrire('sorties',x.sup,null)){for(const p of ph)await otePhoto(p);for(const k of Object.keys(D.votes))if(k.startsWith(x.sup+'_'))await ecrire('votes',k,null)}}
+ else if(x.date){$('sDate').value=x.date}
+ else if(x.idee!==undefined){const i=IDEES[tirees[x.idee]];ouvreSortie(null,{nom:i[0],cat:i[1],note:i[4],date:$('quand').value,lieu:ville(),maps:carte(i)})}
+ else if(x.env){envs.has(x.env)?envs.delete(x.env):envs.add(x.env);loc.set('envs',[...envs]);rendreIdees()}
+ else if(x.st){gout=x.st;rendreIdees()}
+ else if('close'in x)b.closest('dialog').close();
+});
+$('prec').onclick=()=>{vue=new Date(vue.getFullYear(),vue.getMonth()-1,1);rendre()};
+$('suiv').onclick=()=>{vue=new Date(vue.getFullYear(),vue.getMonth()+1,1);rendre()};
+$('btnCouleurs').onclick=()=>{const o=$('couleurs').hidden;$('couleurs').hidden=!o;$('btnCouleurs').setAttribute('aria-expanded',o)};
+$('swSite').onclick=e=>{const b=e.target.closest('[data-c]');if(b)theme(b.dataset.c)};
+$('cSite').oninput=e=>theme(e.target.value);
+
+/* Profil */
+let slot=null,av={};
+pose($('reglages'),Object.entries(OPT).map(([k,[l,n,t]])=>`<label for="o-${k}"><span>${l}</span><select id="o-${k}">${Array.from({length:n},(_,i)=>`<option value="${i}">${t?t[i]:({peau:['Très claire','Claire','Mate','Foncée','Très foncée'],chev:['Noir','Brun','Châtain','Blond','Roux','Rose','Violet']})[k][i]}</option>`).join('')}</select></label>`).join(''));
+function montre(){$('apercu').innerHTML=portrait(av);for(const k in OPT)$('o-'+k).value=ent(av[k],OPT[k][1]);$('cProfil').value=hex(av.couleur);pastilles('swProfil',av.couleur);$('sansPhoto').hidden=!av.photo;$('reglages').hidden=!!av.photo}
+const alea=()=>Object.fromEntries(Object.entries(OPT).map(([k,o])=>[k,rnd(o[1])]));
+function ouvreProfil(s,brouillon){slot=s;const p=brouillon||D.profils[s];const pris=profils().map(q=>q.couleur);
+ av=p?{...p}:{...alea(),couleur:['#ff5fa8','#6c4bd8','#ff9d5c',...COULEURS].find(c=>!pris.includes(c))||COULEURS[0],titre:TITRES[rnd(TITRES.length)]};
+ $('pNom').value=av.nom||'';$('pTitre').value=av.titre||'';$('pHumeur').value=av.humeur||'';$('pTalent').value=av.talent||'';
+ $('supProfil').hidden=!D.profils[s];montre();$('dProfil').showModal()}
+$('reglages').onchange=()=>{for(const k in OPT)av[k]=+$('o-'+k).value;montre()};
+$('hasard').onclick=()=>{Object.assign(av,alea(),{photo:''});$('pTitre').value=TITRES[rnd(TITRES.length)];montre()};
+$('sansPhoto').onclick=()=>{av.photo='';montre()};
+$('swProfil').onclick=e=>{const b=e.target.closest('[data-c]');if(b){av.couleur=b.dataset.c;montre()}};
+$('cProfil').oninput=e=>{av.couleur=e.target.value;montre()};
+$('photo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),i=new Image();
+ i.onload=()=>{const c=document.createElement('canvas'),t=360,m=Math.min(i.width,i.height);c.width=c.height=t;c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,t,t);av.photo=c.toDataURL('image/jpeg',.78);URL.revokeObjectURL(u);montre()};
+ i.onerror=()=>{URL.revokeObjectURL(u);toast('Cette photo ne s’ouvre pas. Essaie en JPG ou PNG.')};i.src=u};
+$('fProfil').onsubmit=async e=>{e.preventDefault();const n=$('pNom').value.trim();if(!n)return $('pNom').focus();
+ const p={nom:n,titre:$('pTitre').value.trim(),humeur:$('pHumeur').value.trim(),talent:$('pTalent').value.trim(),couleur:hex(av.couleur),photo:photoOk(av.photo)?av.photo:''};for(const k in OPT)p[k]=ent(av[k],OPT[k][1]);
+ const neuf=slot!==moi;
+ if(neuf&&mode==='partage'){ // évite que deux copines prennent la même place en même temps
+  try{const r=base.doc('profils/'+slot),l=await r.acquire({holder:'h'+Math.random().toString(36).slice(2),ttlMs:5000}),d=await r.get();if(!l.acquired||(d.exists&&d.data().nom)){toast('Cette place vient d’être prise. Choisis-en une autre.');return}}
+  catch{toast('Impossible d’enregistrer. Il faut un accès Éditeur.');return}}
+ if(await ecrire('profils',slot,p)){moi=slot;loc.set('moi',moi);$('dProfil').close();rendre();if(neuf)toast('Bienvenue '+n+' ! Remplis tes jours juste en dessous.')}};
+$('supProfil').onclick=async e=>{if(!sur(e.target))return;const s=slot;if(!await ecrire('profils',s,null))return;$('dProfil').close();
+ for(const c of['dispos','oks'])for(const k of Object.keys(D[c]))if(k.startsWith(s+'_'))await ecrire(c,k,null);
+ for(const k of Object.keys(D.votes))if(k.endsWith('_'+s))await ecrire('votes',k,null)};
+
+/* Sortie */
+let sid=null;$('sCat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+function ouvreSortie(id,v={}){if(!profilRequis())return;sid=id;$('tSortie').textContent=id?'Modifier la sortie':'Proposer une sortie';
+ $('sNom').value=v.nom||'';$('sCat').value=CATS.includes(v.cat)?v.cat:CATS[0];$('sDate').value=v.date||'';$('sHeure').value=v.heure||'';$('sLieu').value=v.lieu||'';$('sMaps').value=v.maps||'';videJoints();$('sLiens').value=(v.liens||[]).join('\n');$('sNote').value=v.note||'';$('sErr').hidden=true;
+ const c=communs().slice(0,4);pose($('sDates'),c.length?'<span>Jours en commun :</span>'+c.map(d=>`<button type="button" class="b" id="sd-${d}" data-date="${d}">${esc(jour(d).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}))}</button>`).join(''):'');
+ $('dSortie').showModal()}
+$('ajoutSortie').onclick=()=>ouvreSortie(null);
+$('fSortie').onsubmit=async e=>{e.preventDefault();const n=$('sNom').value.trim();if(!n)return $('sNom').focus();
+ // Vérifie un lien et le remet au propre ; affiche une erreur sous le formulaire s'il est invalide
+ const lien=(u,champ)=>{u=u.trim().replace(/^http:\/\//i,'https://');if(!/^https:\/\//i.test(u))u='https://'+u;try{const r=new URL(u);if(!r.hostname.includes('.'))throw 0;return r.href}catch{$('sErr').textContent='Ce lien ne semble pas valide : '+u;$('sErr').hidden=false;$(champ).focus();return null}};
+ $('sErr').hidden=true;
+ const L=[];for(const u of $('sLiens').value.split(/\s+/).filter(Boolean).slice(0,6)){const p=lien(u,'sLiens');if(!p)return;L.push(p)}
+ const lieu=$('sLieu').value.trim();let maps='';
+ if($('sMaps').value.trim()){maps=lien($('sMaps').value,'sMaps');if(!maps)return}
+ const a=sid?D.sorties[sid]:null,id=sid||'s'+Date.now().toString(36)+rnd(1e6).toString(36);
+ if(await ecrire('sorties',id,{nom:n,cat:$('sCat').value,date:$('sDate').value,heure:$('sHeure').value,lieu,maps,photos:a?.photos||'',liens:L,note:$('sNote').value.trim(),par:a?.par||moi,cree:a?.cree||Date.now()})){
+  if(!sid)await ecrire('votes',id+'_'+moi,{p:moi});const F=joints.map(j=>j.f);$('dSortie').close();toast(sid?'Sortie modifiée.':'Sortie proposée !');$('sorties').scrollIntoView();if(F.length)envoie(id,F)}};
+
+/* Photos : réduites à 1600 px, puis envoyées dans le stockage du site */
+let joints=[],cible=null,vues='',rang=0,envoiEnCours=false;
+const photosDe=id=>Object.entries(D.photos).filter(([,p])=>p.s===id).map(([k,p])=>({id:k,...p})).sort((a,b)=>(a.t||0)-(b.t||0)||(a.id<b.id?-1:1));
+const adresse=p=>/^[\w-]{8,64}$/.test(p.a||'')?'/_blob/'+p.a:photoOk(p.img)?p.img:'';
+function vignettes(id){const T=photosDe(id);return T.length?`<div class="photos">${T.slice(0,4).map((p,i)=>`<button id="ph-${esc(p.id)}" data-voir="${esc(id)}" data-rang="${i}" aria-label="Voir la photo ${i+1} sur ${T.length}"><img loading="lazy" alt="" src="${adresse(p)}">${i===3&&T.length>4?`<b>+${T.length-4}</b>`:''}</button>`).join('')}</div>`:''}
+function montreJoints(){$('sApercu').innerHTML=joints.map((j,i)=>`<button type="button" data-otej="${i}" aria-label="Retirer la photo ${i+1}"><img alt="" src="${j.u}"><i>Retirer</i></button>`).join('')}
+function videJoints(){joints.forEach(j=>URL.revokeObjectURL(j.u));joints=[];montreJoints()}
+$('sJoindre').onclick=()=>{cible=null;$('fichiers').click()};
+$('fichiers').onchange=e=>{let F=[...e.target.files];e.target.value='';if(F.length>20){F=F.slice(0,20);toast('20 photos à la fois maximum : je garde les 20 premières.')}if(!F.length)return;
+ if(cible)envoie(cible,F);else{joints.push(...F.map(f=>({f,u:URL.createObjectURL(f)})));joints=joints.slice(0,20);montreJoints()}};
+function reduit(f,t,q){return new Promise((ok,non)=>{const u=URL.createObjectURL(f),i=new Image();i.onerror=()=>{URL.revokeObjectURL(u);non({code:'illisible'})};
+ i.onload=()=>{const k=Math.min(1,t/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({url:()=>c.toDataURL('image/jpeg',q),blob:()=>new Promise((o,n)=>c.toBlob(b=>b?o(b):n({code:'illisible'}),'image/jpeg',q))})};i.src=u})}
+async function envoie(id,F){
+ if(envoiEnCours)return toast('Un envoi est déjà en cours, attends qu’il se termine.');envoiEnCours=true;let n=0,souci='';
+ try{const st=mode==='partage'?await stock:null;
+  if(mode==='partage'&&!st)souci='Il faut un accès Éditeur pour joindre des photos.';
+  else for(const[i,f]of F.entries()){toast(`Envoi de la photo ${i+1} sur ${F.length}…`);
+   try{const v={s:id,p:moi,t:Date.now()+i};
+    if(st)v.a=(await st.upload(await(await reduit(f,1600,.82)).blob(),{type:'image/jpeg'})).id;else v.img=(await reduit(f,900,.7)).url();
+    if(await ecrire('photos','f'+Date.now().toString(36)+rnd(1e9).toString(36),v))n++;else{if(v.a)st.delete(v.a).catch(()=>{});souci='L’enregistrement a échoué.';break}}
+   catch(e){const c=e?.code;souci=c==='illisible'?'Une photo ne s’ouvre pas : essaie en JPG ou PNG.':c==='quota_or_state'?'L’espace photo est plein : supprimes-en quelques-unes.':c==='rate_limited'?'Trop d’envois d’un coup : réessaie dans une minute.':['not_granted','capability_disabled'].includes(c)?'Il faut un accès Éditeur pour joindre des photos.':'Une photo n’est pas passée. Réessaie.';if(c!=='illisible')break}}
+ }finally{envoiEnCours=false}
+ toast([n?(n>1?n+' photos ajoutées.':'Photo ajoutée.'):'',souci].filter(Boolean).join(' '))}
+async function otePhoto(p){if(!await ecrire('photos',p.id,null))return false;if(p.a)(await stock)?.delete(p.a).catch(()=>{});return true}
+function montrePhoto(){const T=photosDe(vues);if(!T.length)return $('dPhoto').close();rang=(rang+T.length)%T.length;const p=T[rang];$('grande').src=adresse(p);$('grande').alt='Photo ajoutée par '+nom(p.p);$('legende').textContent=`Photo ${rang+1} sur ${T.length}, ajoutée par ${nom(p.p)}`;$('phAvant').hidden=$('phApres').hidden=T.length<2;$('phSup').hidden=p.p!==moi}
+$('phAvant').onclick=()=>{rang--;montrePhoto()};$('phApres').onclick=()=>{rang++;montrePhoto()};
+$('dPhoto').onkeydown=e=>{if(e.key==='ArrowLeft'){rang--;montrePhoto()}if(e.key==='ArrowRight'){rang++;montrePhoto()}};
+$('phSup').onclick=async e=>{const p=photosDe(vues)[rang];if(p&&sur(e.target)&&await otePhoto(p)){e.target.textContent='Supprimer';montrePhoto()}};
+
+/* Idées */
+let envs=new Set(loc.get('envs',['ville'])),gout='meme',tirees=[],prec=[];
+const ville=()=>$('ville').value.trim(),norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const carte=i=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(i[5]+' '+ville());
+const saison=m=>[12,1,2].includes(m)?'hiver':m<6?'printemps':m<9?'été':'automne';
+$('villes').innerHTML=Object.keys(VILLES).map(v=>`<option value="${esc(v)}">`).join('');$('ville').value=loc.get('ville','');$('quand').min=auj();
+function choisitVille(){loc.set('ville',ville());const k=Object.keys(VILLES).find(v=>norm(v)===norm(ville()));if(k){envs=new Set(VILLES[k][2].split(' '));loc.set('envs',[...envs])}rendreIdees()}
+$('ville').onchange=choisitVille;
+function rendreIdees(){pose($('envs'),Object.entries(ENVS).map(([k,l])=>`<button class="b" id="env-${k}" data-env="${k}" aria-pressed="${envs.has(k)}">${l}</button>`).join(''));document.querySelectorAll('[data-st]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.st===gout))}
+$('tirer').onclick=()=>{
+ if(!ville()){toast('Dis-moi d’abord votre ville.');return $('ville').focus()}
+ if(!$('quand').value)$('quand').value=communs()[0]||auj();
+ const m=jour($('quand').value).getMonth()+1,S=Object.values(D.sorties),deja=new Set(S.map(s=>norm(s.nom||''))),nb={};S.forEach(s=>nb[s.cat]=(nb[s.cat]||0)+1);
+ const bonne=i=>{const[t,,e,mo]=IDEES[i];return!deja.has(norm(t))&&(!mo||mo.split(' ').map(Number).includes(m))&&(!e||e.split(' ').some(x=>envs.has(x)))};
+ let pool=IDEES.map((_,i)=>i).filter(bonne);const frais=pool.filter(i=>!prec.includes(i));if(frais.length>=3)pool=frais;
+ // Poids : les types déjà proposés pèsent plus (« nos goûts ») ou moins (« changer ») ; la saison et le lieu comptent aussi
+ const poids=i=>{const n=nb[IDEES[i][1]]||0;return(gout==='meme'?1+2*n:4/(1+3*n))*(IDEES[i][3]?1.8:1)*(IDEES[i][2]?1.4:1)};
+ tirees=[];while(tirees.length<3&&pool.length){let r=Math.random()*pool.reduce((s,i)=>s+poids(i),0),k=0;while(k<pool.length-1&&(r-=poids(pool[k]))>0)k++;tirees.push(pool.splice(k,1)[0])}
+ prec=[...prec,...tirees].slice(-12);$('tirer').textContent='Tirer trois autres idées';
+ pose($('tirage'),tirees.map((i,k)=>{const x=IDEES[i];return`<article class="carte"><span class="titre">${x[1]}, ${x[3]?'spécial '+saison(m):'toute saison'}</span><h3>${esc(x[0])}</h3><p>${esc(x[4])}</p><a href="${esc(carte(x))}" target="_blank" rel="noopener noreferrer">Voir les adresses à ${esc(ville())}</a><button class="b p" id="id-${k}" data-idee="${k}">Proposer aux copines</button></article>`}).join('')||'<p>Vous avez déjà tout proposé pour cette période. Change la date ou le décor.</p>')};
+// La géolocalisation n'existe que si le site est hébergé hors de claude.ai
+if(!window.claude&&navigator.geolocation){$('geo').hidden=false;$('geo').onclick=()=>navigator.geolocation.getCurrentPosition(p=>{const{latitude:a,longitude:o}=p.coords,dist=v=>(v[0]-a)**2+((v[1]-o)*Math.cos(a*Math.PI/180))**2;const k=Object.entries(VILLES).sort((x,y)=>dist(x[1])-dist(y[1]))[0][0];$('ville').value=k;choisitVille();toast('Grande ville la plus proche : '+k)},()=>toast('Position refusée. Écris ta ville à la place.'))}
+
+/* ========== 9. DÉMARRAGE ========== */
+$('ampoules').innerHTML=Array.from({length:19},(_,i)=>{const t=(i+.5)/19,x=t*1200,u=t<.5?t*2:(t-.5)*2,y=t<.5?(1-u)**2*8+2*u*(1-u)*82+u*u*34:(1-u)**2*34+2*u*(1-u)*-14+u*u*10;return`<circle cx="${x}" cy="${y+9}" r="${7}" fill="${['#ffe27a','#ff5fa8','#fff'][i%3]}"/>`}).join('');
+theme(loc.get('theme','#9b5cff'));rendreIdees();rendre();
+// Garde un formulaire ouvert si la page se met à jour
+const champs=['pNom','pTitre','pHumeur','pTalent','sNom','sCat','sDate','sHeure','sLieu','sMaps','sLiens','sNote','ville','quand'];
+window.claude?.hot?.snapshot?.(()=>({dlg:$('dProfil').open?'p':$('dSortie').open?'s':'',slot,av,sid,v:champs.map(i=>$(i).value)}));
+function reprise(d){if(d?.v){if(d.dlg==='p'){ouvreProfil(d.slot,d.av)}if(d.dlg==='s'){sid=d.sid;$('dSortie').showModal()}champs.forEach((i,k)=>$(i).value=d.v[k]??'')}}
+window.claude?.hot?.ready?window.claude.hot.ready(reprise):reprise(window.claude?.hot?.data);
+demarre();
+}
+</script>
+</body>
+</html>
