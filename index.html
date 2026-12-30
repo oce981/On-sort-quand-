@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Le club des copines</title>
-<meta name="claude:search" content="Un site violet et girly pour organiser des sorties entre amies. Trois profils maximum, un trombinoscope en polaroids, un calendrier de disponibilités partagé, une alerte quand un jour convient à toutes, des propositions de sorties avec heure, lien Google Maps, photos jointes et votes, et un tirage d'idées selon la ville et la saison. Agenda de groupe, planning entre copines.">
+<meta name="claude:search" content="Un site violet et girly pour organiser des sorties entre amies. Trois profils maximum, un trombinoscope en polaroids, un calendrier de disponibilités partagé, une alerte quand un jour convient à toutes, des propositions de sorties avec heure, lien Google Maps, photos jointes et votes, une galerie de photos et vidéos des sorties validées, et un tirage d'idées selon la ville et la saison. Agenda de groupe, planning entre copines.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Figtree:wght@400;600;800&family=Shrikhand&display=swap">
@@ -62,7 +62,7 @@ nav .dot{width:20px;height:20px;border-radius:50%;background:var(--c);border:2px
 @media(max-width:700px){#trombi{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:24px 28px 22px;margin-top:-46px}.pola{flex:0 0 min(74vw,270px);scroll-snap-align:center}nav{gap:0 14px}nav .b{margin-left:0}}
 </style>
 <nav aria-label="Navigation">
-  <a href="#calendrier">Calendrier</a><a href="#sorties">Sorties</a><a href="#idees">Idées</a>
+  <a href="#calendrier">Calendrier</a><a href="#sorties">Sorties</a><a href="#galerie">Galerie</a><a href="#idees">Idées</a>
   <span id="sync" role="status">Connexion…</span>
   <button class="b" id="inviter" hidden>Inviter</button>
   <button class="b" id="btnCouleurs" aria-expanded="false" aria-controls="couleurs"><span class="dot"></span>Couleurs</button>
@@ -93,6 +93,7 @@ nav .dot{width:20px;height:20px;border-radius:50%;background:var(--c);border:2px
 .j:hover:not(:disabled){border-color:var(--deep)}.j:disabled{opacity:.38;cursor:default}
 .j.auj{border-color:var(--deep)}.j.tous{background:var(--pink);color:#3a0522}
 .j .pts{display:flex;gap:3px;flex-wrap:wrap}.j .pts i,.cle i{width:clamp(10px,2vw,16px);height:clamp(10px,2vw,16px);border-radius:50%;background:var(--p);border:2px solid #fff;box-shadow:0 0 0 1px #2a124566}
+.j .pts i.n,.cle i.n{background:linear-gradient(45deg,#0000 40%,var(--p) 40% 60%,#0000 60%),linear-gradient(-45deg,#fff 40%,var(--p) 40% 60%,#fff 60%);border:0;border-radius:4px;box-shadow:none}
 .j .pts i.m,.cle i.m{background:#fff;border:3px solid var(--p)}
 .j svg{position:absolute;right:5px;top:6px;width:clamp(12px,2.4vw,20px)}
 .j .so{position:absolute;right:5px;bottom:5px;width:clamp(12px,2.2vw,18px);top:auto}
@@ -109,7 +110,7 @@ nav .dot{width:20px;height:20px;border-radius:50%;background:var(--c);border:2px
   <div class="deux">
     <div>
       <div class="row" role="group" aria-label="Ce que tu notes" style="margin-bottom:14px">
-        <button class="b" id="pin-y" data-pin="y">Je suis dispo</button><button class="b" id="pin-m" data-pin="m">Peut-être</button><button class="b" id="pin-x" data-pin="x">Effacer</button>
+        <button class="b" id="pin-y" data-pin="y">Je suis dispo</button><button class="b" id="pin-m" data-pin="m">Peut-être</button><button class="b" id="pin-n" data-pin="n">Je ne suis pas dispo</button><button class="b" id="pin-x" data-pin="x">Effacer</button>
       </div>
       <div class="mois"><button class="b" id="prec" aria-label="Mois précédent">‹</button><strong id="nomMois"></strong><button class="b" id="suiv" aria-label="Mois suivant">›</button></div>
       <div class="grille" id="grille"></div>
@@ -134,6 +135,23 @@ nav .dot{width:20px;height:20px;border-radius:50%;background:var(--c);border:2px
 <section id="sorties" class="band">
   <div class="row" style="justify-content:space-between"><h2>Les sorties proposées</h2><button class="b p" id="ajoutSortie">Proposer une sortie</button></div>
   <div id="listeSorties"></div>
+</section>
+
+<style>
+#galerie{background:#fff}#gFiltres{margin-top:18px}#gFiltres label{flex:1 1 240px;max-width:380px}
+.album{margin-top:30px}.album>.row{justify-content:space-between;margin-bottom:12px}.album h3{font-size:22px;overflow-wrap:anywhere}
+.album .photos{grid-template-columns:repeat(auto-fill,minmax(min(30%,170px),1fr));gap:10px}
+.photos .jouer{position:absolute;left:50%;top:50%;width:44px;transform:translate(-50%,-50%);color:#fff;filter:drop-shadow(0 0 2px #2a1245)}
+.photos button.ext{background:var(--deep)}.photos em{position:absolute;inset:auto 0 0;background:#2a1245c7;color:#fff;font:600 13px/1.3 Figtree,sans-serif;padding:5px 8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sansmedia{background:var(--soft);border-radius:16px;padding:20px}
+</style>
+<section id="galerie" class="band">
+  <h2>La galerie</h2>
+  <p style="margin-top:8px">Les photos et vidéos de vos sorties validées.</p>
+  <div class="row" id="gFiltres" hidden><label for="gSortie"><span>Sortie</span><select id="gSortie"></select></label>
+    <div class="row" style="align-self:end"><button class="b" id="gt-tout" data-gt="tout">Tout</button><button class="b" id="gt-photo" data-gt="photo">Photos</button><button class="b" id="gt-video" data-gt="video">Vidéos</button></div></div>
+  <div id="albums"></div>
+  <p id="espace" style="margin-top:22px;font-size:14px"></p>
 </section>
 
 <style>
@@ -174,11 +192,11 @@ dialog::backdrop{background:#1c0838b3}dialog form{display:grid;gap:14px}dialog h
 .err{color:#b0003a;font-weight:600}
 .photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#sApercu:not(:empty){margin-top:10px}
 .photos button{position:relative;padding:0;border:0;border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--soft)}
-.photos img{width:100%;height:100%;object-fit:cover;display:block}
+.photos img,.photos video{width:100%;height:100%;object-fit:cover;display:block}
 .photos b{position:absolute;inset:0;display:grid;place-items:center;background:#2a1245a6;color:#fff;font-size:20px}
 .photos i{position:absolute;right:4px;top:4px;background:#fff;border-radius:8px;padding:0 8px;font:600 13px/22px Figtree,sans-serif}
 #dPhoto{width:min(860px,calc(100vw - 24px));padding:16px}#dPhoto p{margin:10px 0;font-weight:600}
-#grande{display:block;width:100%;max-height:68dvh;object-fit:contain;background:var(--soft);border-radius:16px}
+#grande,#film{display:block;width:100%;max-height:68dvh;object-fit:contain;background:var(--soft);border-radius:16px}
 @media(max-width:480px){.f2{grid-template-columns:minmax(0,1fr)}}
 </style>
 <dialog id="dProfil" aria-labelledby="tProfil"><form id="fProfil">
@@ -201,15 +219,21 @@ dialog::backdrop{background:#1c0838b3}dialog form{display:grid;gap:14px}dialog h
   <div class="row" id="sDates"></div>
   <label for="sLieu"><span>Où ?</span><input id="sLieu" maxlength="80"></label>
   <label for="sMaps"><span>Lien Google Maps</span><input id="sMaps" inputmode="url" maxlength="1500" placeholder="Laisse vide : je le crée avec le lieu"></label>
-  <div><button type="button" class="b" id="sJoindre">Joindre des photos</button><div class="photos" id="sApercu"></div></div>
+  <div><button type="button" class="b" id="sJoindre">Joindre photos ou vidéos</button><div class="photos" id="sApercu"></div></div>
   <label for="sLiens"><span>Autres liens (un par ligne, 6 maximum)</span><textarea id="sLiens" rows="3" maxlength="2500" placeholder="https://…"></textarea></label>
   <label for="sNote"><span>Un petit mot</span><textarea id="sNote" rows="2" maxlength="300"></textarea></label>
   <p class="err" id="sErr" role="alert" hidden></p>
   <div class="row"><button class="b p">Enregistrer</button><button type="button" class="b" data-close>Annuler</button></div>
 </form></dialog>
-<input type="file" id="fichiers" accept="image/*" multiple hidden aria-label="Choisir des photos">
-<dialog id="dPhoto" aria-label="Photos de la sortie"><img id="grande" alt=""><p id="legende"></p>
+<input type="file" id="fichiers" accept="image/*,video/*" multiple hidden aria-label="Choisir des photos ou des vidéos">
+<dialog id="dPhoto" aria-label="Photos de la sortie"><img id="grande" alt=""><video id="film" controls playsinline hidden></video><p id="legende"></p><p id="phLien" hidden><a target="_blank" rel="noopener noreferrer">Ouvrir la vidéo</a></p>
+  <form id="fLegende" class="row" style="margin-bottom:14px;align-items:end"><label for="phLeg" style="flex:1 1 220px"><span>Légende</span><input id="phLeg" maxlength="120" placeholder="Ex. le fou rire de la soirée"></label><button class="b">Enregistrer</button></form>
   <div class="row"><button class="b" id="phAvant">Précédente</button><button class="b" id="phApres">Suivante</button><button class="b q" id="phSup">Supprimer</button><button class="b p" data-close>Fermer</button></div></dialog>
+<dialog id="dLien" aria-labelledby="tLien"><form id="fLien"><h2 id="tLien">Ajouter un lien vidéo</h2>
+  <p>Idéal pour les vidéos longues : YouTube, Google Photos, Drive…</p>
+  <label for="lUrl"><span>Lien</span><input id="lUrl" inputmode="url" maxlength="1500" required placeholder="https://…"></label><label for="lLeg"><span>Légende (facultatif)</span><input id="lLeg" maxlength="120"></label>
+  <p class="err" id="lErr" role="alert" hidden>Ce lien ne semble pas valide.</p>
+  <div class="row"><button class="b p">Ajouter</button><button type="button" class="b" data-close>Annuler</button></div></form></dialog>
 <div id="toast" role="status" popover="manual"></div>
 
 <script>
@@ -348,6 +372,8 @@ async function ecrire(c,id,v){
 let stock=Promise.resolve(null); // stockage des photos
 /* ----- Partage hors de Claude : Firebase Realtime Database, sans bibliothèque -----
    Lecture en direct par EventSource, écriture par fetch. Tout est rangé sous clubs/<code secret>. */
+const enTexte=b=>new Promise((o,n)=>{const l=new FileReader();l.onload=()=>o(l.result);l.onerror=n;l.readAsDataURL(b)});
+const vuesEnGrand=new Map();
 function firebase(adr,code){
  const racine=adr+'/clubs/'+code,ecoutes=[];let T=null,flux=null;
  const photo=c=>({docs:Object.entries(T?.[c]||{}).map(([id,v])=>({id,data:()=>v})),metadata:{fromCache:false}});
@@ -370,9 +396,15 @@ function firebase(adr,code){
   doc:ch=>({set:async v=>{await envoi('donnees/'+ch,v);range(ch,v);previens(ch.split('/')[0])},delete:async()=>{await envoi('donnees/'+ch,null);range(ch,null);previens(ch.split('/')[0])},
    get:async()=>{const q=await fetch(`${racine}/donnees/${ch}.json`);if(!q.ok)throw{code:'reseau'};const v=await q.json();return{exists:v!==null,data:()=>v}}}),
   // Photos en grand : rangées à part et chargées seulement quand on les ouvre
-  photos:{async upload(b){const d=await new Promise((o,n)=>{const l=new FileReader();l.onload=()=>o(l.result);l.onerror=n;l.readAsDataURL(b)}),id='i'+Date.now().toString(36)+rnd(1e9).toString(36);await envoi('images/'+id,d);return{id}},
+  photos:{async upload(b){const d=await enTexte(b),id='i'+Date.now().toString(36)+rnd(1e9).toString(36);await envoi('images/'+id,d);return{id}},
    async delete(id){await envoi('images/'+id,null)},
-   async lire(id){const q=await fetch(`${racine}/images/${encodeURIComponent(id)}.json`);const d=q.ok?await q.json():null;return photoOk(d)?d:''}}}}
+   // Une vidéo est découpée en morceaux de 3 Mo, car Firebase limite la taille d'un texte
+   async video(f,suivi){const id='v'+Date.now().toString(36)+rnd(1e9).toString(36),pas=3e6,n=Math.ceil(f.size/pas);
+    try{for(let i=0;i<n;i++){await envoi(`images/${id}/m${i}`,(await enTexte(f.slice(i*pas,(i+1)*pas))).split(',')[1]);suivi(Math.round((i+1)/n*100))}}catch(e){envoi('images/'+id,null).catch(()=>{});throw e}
+    return{a:id,n}},
+   async film(id,n,type,suivi){const M=[];n=Math.min(40,ent(n,1000));for(let i=0;i<n;i++){const q=await fetch(`${racine}/images/${encodeURIComponent(id)}/m${i}.json`),d=q.ok?await q.json():null;if(typeof d!=='string')throw{code:'reseau'};M.push(Uint8Array.from(atob(d),c=>c.charCodeAt(0)));suivi(Math.round((i+1)/n*100))}
+    return URL.createObjectURL(new Blob(M,{type:type==='video/webm'?type:'video/mp4'}))},
+   async lire(id){if(vuesEnGrand.has(id))return vuesEnGrand.get(id);const q=await fetch(`${racine}/images/${encodeURIComponent(id)}.json`);const d=q.ok?await q.json():null;if(!photoOk(d))return'';if(vuesEnGrand.size>30)vuesEnGrand.clear();vuesEnGrand.set(id,d);return d}}}}
 const codeOk=c=>/^[A-Za-z0-9]{16,64}$/.test(c||'');
 function demandeCode(m){if(m)$('codeErr').textContent=m;$('fCode').hidden=false;sync('Code demandé');etat('')}
 async function ouvreClub(){
@@ -399,6 +431,8 @@ const dispo=(p,d)=>D.dispos[p+'_'+d]?.s;
 function joursOu(test){const P=profils();if(P.length<2)return[];return[...new Set(Object.values(D.dispos).map(x=>x.d))].filter(d=>estDate(d)&&d>=auj()&&test(P.filter(p=>dispo(p.id,d)==='y').length,P.length)).sort()}
 const communs=()=>joursOu((n,t)=>n===t);
 const presque=()=>joursOu((n,t)=>t>2&&n===t-1);
+// Une sortie reste validée même si un nouveau profil arrive ensuite
+const estValidee=(id,s)=>{const P=profils();return !!s.valide||(P.length>1&&P.every(p=>D.votes[id+'_'+p.id]))};
 const pret=()=>COLS.every(c=>recu.has(c));
 const liste=a=>new Intl.ListFormat('fr').format(a);
 function profilRequis(){if(D.profils[moi])return true;toast(profils().length?'Dis-moi d’abord qui tu es : touche « C’est moi » sous ton polaroid.':'Crée d’abord ton polaroid.');$('hero').scrollIntoView();return false}
@@ -421,7 +455,7 @@ function rendre(){
  pose($('communs'),`<h3>Jours en commun</h3>`+(C.length?`<ul>${C.slice(0,8).map(d=>{const o=P.filter(p=>D.oks[p.id+'_'+d]),tous=o.length===P.length,mien=!!D.oks[moi+'_'+d];
    return`<li><strong>${esc(joli(d))}</strong>${neufs.has(d)?'<span class="neuf">Nouveau</span>':''}<p class="ok">${tous?'Validé par tout le monde !':o.length?'OK pour '+esc(liste(o.map(p=>p.nom))):'En attente de vos OK'}</p><div class="row"><button class="b ${mien?'':'p'}" id="ok-${d}" data-ok="${d}" aria-pressed="${mien}">${mien?'OK donné':'OK pour moi'}</button><button class="b" id="pr-${d}" data-prop="${d}">Proposer une sortie</button></div></li>`}).join('')}</ul>${C.length>8?`<p>Et ${C.length-8} autres dans le calendrier.</p>`:''}`
    :`<p style="margin-top:8px">${P.length<2?'Il faut au moins deux profils pour comparer vos agendas.':'Pas encore de jour où tout le monde est dispo. Ajoutez quelques dates.'}</p>`)
-  +(Q.length?`<h3 style="margin-top:18px">Il en manque une</h3><ul>${Q.slice(0,4).map(d=>{const m=P.find(p=>dispo(p.id,d)!=='y');return`<li>${esc(joli(d))} : ${esc(m.nom)} ${dispo(m.id,d)==='m'?'dit peut-être':'n’a pas dit oui'}</li>`}).join('')}</ul>`:''));
+  +(Q.length?`<h3 style="margin-top:18px">Il en manque une</h3><ul>${Q.slice(0,4).map(d=>{const m=P.find(p=>dispo(p.id,d)!=='y');return`<li>${esc(joli(d))} : ${esc(m.nom)} ${({m:'dit peut-être',n:'n’est pas dispo'})[dispo(m.id,d)]||'n’a pas encore répondu'}</li>`}).join('')}</ul>`:''));
 
  // Calendrier
  $('qui').textContent=D.profils[moi]?`Tu remplis pour ${nom(moi)}. Choisis une réponse, puis touche les jours.`:'Crée ton polaroid ou touche « C’est moi », puis remplis tes jours.';
@@ -431,24 +465,25 @@ function rendre(){
  let h=['lun.','mar.','mer.','jeu.','ven.','sam.','dim.'].map((x,i)=>`<span>${x}</span>`).join('');
  const dec=(vue.getDay()+6)%7,nb=new Date(vue.getFullYear(),vue.getMonth()+1,0).getDate(),so=new Set(Object.values(D.sorties).map(s=>s.date));
  for(let j=1;j<=nb;j++){const d=iso(new Date(vue.getFullYear(),vue.getMonth(),j)),r=P.filter(p=>dispo(p.id,d)),t=C.includes(d);
-  const lu=joli(d)+(r.length?', '+r.map(p=>p.nom+(dispo(p.id,d)==='y'?' dispo':' peut-être')).join(', '):'')+(so.has(d)?', sortie proposée':'');
-  h+=`<button class="j${t?' tous':''}${d===auj()?' auj':''}" id="d-${d}" data-d="${d}" ${j===1?`style="grid-column-start:${dec+1}"`:''} ${d<auj()?'disabled':''} aria-label="${esc(lu)}" title="${esc(lu)}">${j}${t?COEUR:''}${so.has(d)?ETOILE:''}<span class="pts">${r.map(p=>`<i class="${dispo(p.id,d)==='m'?'m':''}" style="--p:${hex(p.couleur)}"></i>`).join('')}</span></button>`}
+  const lu=joli(d)+(r.length?', '+r.map(p=>p.nom+(({y:' dispo',m:' peut-être',n:' pas dispo'})[dispo(p.id,d)])).join(', '):'')+(so.has(d)?', sortie proposée':'');
+  h+=`<button class="j${t?' tous':''}${d===auj()?' auj':''}" id="d-${d}" data-d="${d}" ${j===1?`style="grid-column-start:${dec+1}"`:''} ${d<auj()?'disabled':''} aria-label="${esc(lu)}" title="${esc(lu)}">${j}${t?COEUR:''}${so.has(d)?ETOILE:''}<span class="pts">${r.map(p=>`<i class="${({m:'m',n:'n'})[dispo(p.id,d)]||''}" style="--p:${hex(p.couleur)}"></i>`).join('')}</span></button>`}
  pose($('grille'),h);
- pose($('cle'),P.map(p=>`<span><i style="--p:${hex(p.couleur)}"></i>${esc(p.nom)}</span>`).join('')+(P.length?`<span><i class="m" style="--p:#77658c"></i>Rond vide : peut-être</span><span>Case rose : tout le monde est dispo</span><span>Étoile : sortie proposée</span>`:''));
+ pose($('cle'),P.map(p=>`<span><i style="--p:${hex(p.couleur)}"></i>${esc(p.nom)}</span>`).join('')+(P.length?`<span><i class="m" style="--p:#77658c"></i>Rond vide : peut-être</span><span><i class="n" style="--p:#77658c"></i>Croix : pas dispo</span><span>Case rose : tout le monde est dispo</span><span>Étoile : sortie proposée</span>`:''));
 
  // Sorties
  const S=Object.entries(D.sorties).map(([id,s])=>({id,...s})).sort((a,b)=>{const x=(a.date||'9')+(a.heure||'99'),y=(b.date||'9')+(b.heure||'99');return x<y?-1:x>y?1:(b.cree||0)-(a.cree||0)});
- pose($('listeSorties'),S.map(s=>{const v=P.filter(p=>D.votes[s.id+'_'+p.id]),val=P.length>1&&v.length===P.length,mien=!!D.votes[s.id+'_'+moi],id=esc(s.id);
+ pose($('listeSorties'),S.map(s=>{const v=P.filter(p=>D.votes[s.id+'_'+p.id]),val=estValidee(s.id,s),mien=!!D.votes[s.id+'_'+moi],id=esc(s.id);
   const L=(Array.isArray(s.liens)?s.liens:[]).filter(u=>typeof u==='string'&&u.startsWith('https://'));
   const https=u=>typeof u==='string'&&u.startsWith('https://')?u:'',plan=https(s.maps)||(s.lieu?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.lieu):''),album=https(s.photos);
-  return`<article class="billet${val?' val':''}"><div class="t"><span>${s.date?esc(joli(s.date)):'Date à choisir'}${/^\d\d:\d\d$/.test(s.heure)?' à '+s.heure.replace(':','h'):''}</span><span>${val?'Validée !':esc(s.cat)}</span></div><div class="c"><h3>${esc(s.nom)}</h3>${s.lieu?`<p>${esc(s.lieu)}</p>`:''}${s.note?`<p>${esc(s.note)}</p>`:''}${plan||album?`<div class="row">${plan?`<a class="lien" href="${esc(plan)}" target="_blank" rel="noopener noreferrer">Ouvrir dans Google Maps</a>`:''}${album?`<a class="lien" href="${esc(album)}" target="_blank" rel="noopener noreferrer">Album photo</a>`:''}</div>`:''}${L.map(u=>{let t=u;try{t=new URL(u).hostname.replace(/^www\./,'')}catch{}return`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Voir sur ${esc(t)}</a>`}).join('')}${vignettes(s.id)}<div class="mini">${v.length?'Partantes : '+v.map(p=>`<span style="--p:${hex(p.couleur)}">${esc(p.nom)}</span>`).join(''):'Personne n’a encore répondu'}</div><div class="row"><button class="b ${mien?'':'p'}" id="v-${id}" data-vote="${id}" aria-pressed="${mien}">${mien?'Partante':'Je suis partante'}</button><button class="b" id="j-${id}" data-joindre="${id}">Joindre des photos</button><button class="b" id="e-${id}" data-edit="${id}">Modifier</button><button class="b q" id="s-${id}" data-sup="${id}">Supprimer</button></div><p style="font-size:14px">Proposée par ${esc(nom(s.par))}</p></div></article>`}).join('')
+  return`<article class="billet${val?' val':''}"><div class="t"><span>${s.date?esc(joli(s.date)):'Date à choisir'}${/^\d\d:\d\d$/.test(s.heure)?' à '+s.heure.replace(':','h'):''}</span><span>${val?'Validée !':esc(s.cat)}</span></div><div class="c"><h3>${esc(s.nom)}</h3>${s.lieu?`<p>${esc(s.lieu)}</p>`:''}${s.note?`<p>${esc(s.note)}</p>`:''}${plan||album?`<div class="row">${plan?`<a class="lien" href="${esc(plan)}" target="_blank" rel="noopener noreferrer">Ouvrir dans Google Maps</a>`:''}${album?`<a class="lien" href="${esc(album)}" target="_blank" rel="noopener noreferrer">Album photo</a>`:''}</div>`:''}${L.map(u=>{let t=u;try{t=new URL(u).hostname.replace(/^www\./,'')}catch{}return`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">Voir sur ${esc(t)}</a>`}).join('')}${vignettes(s.id)}<div class="mini">${v.length?'Partantes : '+v.map(p=>`<span style="--p:${hex(p.couleur)}">${esc(p.nom)}</span>`).join(''):'Personne n’a encore répondu'}</div><div class="row"><button class="b ${mien?'':'p'}" id="v-${id}" data-vote="${id}" aria-pressed="${mien}">${mien?'Partante':'Je suis partante'}</button><button class="b" id="j-${id}" data-joindre="${id}">Joindre photos ou vidéos</button><button class="b" id="e-${id}" data-edit="${id}">Modifier</button><button class="b q" id="s-${id}" data-sup="${id}">Supprimer</button></div><p style="font-size:14px">Proposée par ${esc(nom(s.par))}</p></div></article>`}).join('')
   ||'<div class="rien"><h3>Rien de prévu pour l’instant</h3><p style="margin-top:6px">Ajoute une idée avec ses liens (restaurant, billetterie, vidéo), ou laisse le hasard choisir juste en dessous.</p></div>');
+ rendreGalerie()
 }
 const neufs=new Set();
 
 /* ========== 8. ACTIONS ========== */
 const suppr=new Map(); // double appui pour supprimer
-function sur(b){if(suppr.has(b.id)){suppr.delete(b.id);return true}const t=b.textContent;b.textContent='Touche encore pour confirmer';suppr.set(b.id,1);setTimeout(()=>{suppr.delete(b.id);if(b.isConnected)b.textContent=t},4000);return false}
+function sur(b,m){if(suppr.has(b.id)){suppr.delete(b.id);return true}const t=b.textContent;b.textContent=m||'Touche encore pour confirmer';suppr.set(b.id,1);setTimeout(()=>{suppr.delete(b.id);if(b.isConnected)b.textContent=t},4000);return false}
 document.addEventListener('click',async ev=>{
  const b=ev.target.closest('button');if(!b)return;const x=b.dataset;
  if(x.new){if(mode==='attente'||!recu.has('profils'))return toast($('fCode').hidden?'Un instant, les données arrivent.':'Entre d’abord le code du club, en haut de la page.');ouvreProfil(x.new)}
@@ -460,12 +495,14 @@ document.addEventListener('click',async ev=>{
    if(await ecrire('dispos',id,v)&&v?.s!=='y'&&D.oks[id])ecrire('oks',id,null)}
  else if(x.ok){if(!profilRequis())return;const id=moi+'_'+x.ok;ecrire('oks',id,D.oks[id]?null:{p:moi,d:x.ok})}
  else if(x.prop)ouvreSortie(null,{date:x.prop});
- else if(x.vote){if(!profilRequis())return;const id=x.vote+'_'+moi;ecrire('votes',id,D.votes[id]?null:{p:moi})}
+ else if(x.vote){if(!profilRequis())return;const id=x.vote+'_'+moi;const oui=!D.votes[id],so=D.sorties[x.vote];if(await ecrire('votes',id,oui?{p:moi}:null)&&so){const P=profils(),tous=oui&&P.length>1&&P.every(p=>p.id===moi||D.votes[x.vote+'_'+p.id]);if(tous!==!!so.valide&&(tous||!oui)){await ecrire('sorties',x.vote,{...so,valide:tous});if(tous)toast('Sortie validée ! Elle a maintenant sa place dans la galerie.')}}}
  else if(x.edit)ouvreSortie(x.edit,D.sorties[x.edit]);
  else if(x.joindre){if(!profilRequis())return;cible=x.joindre;$('fichiers').click()}
  else if(x.voir){vues=x.voir;rang=+x.rang;montrePhoto();$('dPhoto').showModal()}
  else if(x.otej){URL.revokeObjectURL(joints[x.otej].u);joints.splice(x.otej,1);montreJoints()}
- else if(x.sup){if(!sur(b))return;const ph=photosDe(x.sup);if(await ecrire('sorties',x.sup,null)){for(const p of ph)await otePhoto(p);for(const k of Object.keys(D.votes))if(k.startsWith(x.sup+'_'))await ecrire('votes',k,null)}}
+ else if(x.sup){const ph=photosDe(x.sup);if(!sur(b,ph.length?`Supprimer aussi ${ph.length>1?'ses '+ph.length+' photos et vidéos':'sa photo ou vidéo'} ?`:''))return;if(await ecrire('sorties',x.sup,null)){for(const p of ph)await otePhoto(p);for(const k of Object.keys(D.votes))if(k.startsWith(x.sup+'_'))await ecrire('votes',k,null)}}
+ else if(x.gt){gType=x.gt;rendre()}
+ else if(x.lienv){if(!profilRequis())return;cible=x.lienv;$('lUrl').value=$('lLeg').value='';$('lErr').hidden=true;$('dLien').showModal()}
  else if(x.date){$('sDate').value=x.date}
  else if(x.idee!==undefined){const i=IDEES[tirees[x.idee]];ouvreSortie(null,{nom:i[0],cat:i[1],note:i[4],date:$('quand').value,lieu:ville(),maps:carte(i)})}
  else if(x.env){envs.has(x.env)?envs.delete(x.env):envs.add(x.env);loc.set('envs',[...envs]);rendreIdees()}
@@ -521,18 +558,46 @@ $('fSortie').onsubmit=async e=>{e.preventDefault();const n=$('sNom').value.trim(
  const lieu=$('sLieu').value.trim();let maps='';
  if($('sMaps').value.trim()){maps=lien($('sMaps').value,'sMaps');if(!maps)return}
  const a=sid?D.sorties[sid]:null,id=sid||'s'+Date.now().toString(36)+rnd(1e6).toString(36);
- if(await ecrire('sorties',id,{nom:n,cat:$('sCat').value,date:$('sDate').value,heure:$('sHeure').value,lieu,maps,photos:a?.photos||'',liens:L,note:$('sNote').value.trim(),par:a?.par||moi,cree:a?.cree||Date.now()})){
+ if(await ecrire('sorties',id,{nom:n,cat:$('sCat').value,date:$('sDate').value,heure:$('sHeure').value,lieu,maps,photos:a?.photos||'',valide:!!a?.valide,liens:L,note:$('sNote').value.trim(),par:a?.par||moi,cree:a?.cree||Date.now()})){
   if(!sid)await ecrire('votes',id+'_'+moi,{p:moi});const F=joints.map(j=>j.f);$('dSortie').close();toast(sid?'Sortie modifiée.':'Sortie proposée !');$('sorties').scrollIntoView();if(F.length)envoie(id,F)}};
 
 /* Photos : réduites à 1600 px, puis envoyées dans le stockage du site */
 let joints=[],cible=null,vues='',rang=0,envoiEnCours=false;
 const photosDe=id=>Object.entries(D.photos).filter(([,p])=>p.s===id).map(([k,p])=>({id:k,...p})).sort((a,b)=>(a.t||0)-(b.t||0)||(a.id<b.id?-1:1));
 const adresse=p=>photoOk(p.img)?p.img:/^[\w-]{8,64}$/.test(p.a||'')?'/_blob/'+p.a:'';
-function vignettes(id){const T=photosDe(id);return T.length?`<div class="photos">${T.slice(0,4).map((p,i)=>`<button id="ph-${esc(p.id)}" data-voir="${esc(id)}" data-rang="${i}" aria-label="Voir la photo ${i+1} sur ${T.length}"><img loading="lazy" alt="" src="${adresse(p)}">${i===3&&T.length>4?`<b>+${T.length-4}</b>`:''}</button>`).join('')}</div>`:''}
-function montreJoints(){$('sApercu').innerHTML=joints.map((j,i)=>`<button type="button" data-otej="${i}" aria-label="Retirer la photo ${i+1}"><img alt="" src="${j.u}"><i>Retirer</i></button>`).join('')}
+const JOUER='<svg class="jouer" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 2.5v19l16-9.5z"/></svg>';
+const hote=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return'lien'}};
+const tuile=(p,i,n,liste,pre,plus='')=>{const a=adresse(p);return`<button id="${pre}-${esc(p.id)}" class="${p.u||!a?'ext':''}" data-voir="${esc(liste)}" data-rang="${i}" aria-label="Voir ${p.v?'la vidéo':'la photo'} ${i+1} sur ${n}${p.l?' : '+esc(p.l):''}">${a&&(!p.v||p.img)?`<img loading="lazy" alt="" src="${a}">`:''}${p.v?JOUER:''}${pre==='ga'&&(p.l||p.u)?`<em>${esc(p.l||hote(p.u))}</em>`:''}${plus}</button>`};
+function vignettes(id){const T=photosDe(id);return T.length?`<div class="photos">${T.slice(0,4).map((p,i)=>tuile(p,i,T.length,id,'ph',i===3&&T.length>4?`<b>+${T.length-4}</b>`:'')).join('')}</div>`:''}
+/* Galerie : une rubrique par sortie validée, la plus récente en premier */
+let gType='tout',gSortie='';
+const albums=()=>Object.entries(D.sorties).map(([id,s])=>({id,...s})).filter(s=>estValidee(s.id,s)).sort((a,b)=>(a.date||'')<(b.date||'')?1:(a.date||'')>(b.date||'')?-1:(b.cree||0)-(a.cree||0));
+const garde=p=>gType==='tout'||(gType==='video')===!!p.v;
+const albumsVus=()=>albums().filter(s=>!gSortie||s.id===gSortie);
+function mediasVus(){return vues==='*'?albumsVus().flatMap(s=>photosDe(s.id).filter(garde)):photosDe(vues)}
+function rendreGalerie(){const A=albums();if(gSortie&&!A.some(s=>s.id===gSortie))gSortie='';
+ $('gFiltres').hidden=!A.length;pose($('gSortie'),'<option value="">Toutes les sorties</option>'+A.map(s=>`<option value="${esc(s.id)}">${esc(s.nom)}</option>`).join(''));$('gSortie').value=gSortie;
+ document.querySelectorAll('[data-gt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gt===gType));
+ const total=albumsVus().reduce((n,s)=>n+photosDe(s.id).filter(garde).length,0);let k=0;
+ pose($('albums'),albumsVus().map(s=>{const id=esc(s.id),T=photosDe(s.id).filter(garde);return`<div class="album"><div class="row"><div><h3>${esc(s.nom)}</h3><p>${s.date?esc(joli(s.date)):'Date à choisir'}${s.lieu?', '+esc(s.lieu):''}</p></div><div class="row"><button class="b p" id="gj-${id}" data-joindre="${id}">Ajouter photos ou vidéos</button><button class="b" id="gl-${id}" data-lienv="${id}">Ajouter un lien vidéo</button></div></div>${T.length?`<div class="photos">${T.map(p=>tuile(p,k++,total,'*','ga')).join('')}</div>`:`<p class="sansmedia">${gType==='video'?'Pas encore de vidéo ici.':gType==='photo'?'Pas encore de photo ici.':'Encore aucun souvenir ici. Ajoute la première photo !'}</p>`}</div>`}).join('')
+  ||'<p class="sansmedia" style="margin-top:22px">Aucune sortie validée pour l’instant. Dès que tout le monde a touché « Je suis partante », la sortie apparaît ici.</p>');
+ const o=Object.values(D.photos).reduce((n,p)=>n+(+p.o||0),0)/1e6;$('espace').textContent=mode==='partage'&&!window.claude&&o?`Espace utilisé par les photos et vidéos : ${o<1?'moins de 1':'environ '+Math.round(o)} Mo sur 1 000 Mo gratuits.`:''}
+$('gSortie').onchange=e=>{gSortie=e.target.value;rendreGalerie()};
+$('fLien').onsubmit=async e=>{e.preventDefault();let u=$('lUrl').value.trim().replace(/^http:\/\//i,'https://');if(!/^https:\/\//i.test(u))u='https://'+u;
+ try{const r=new URL(u);if(!r.hostname.includes('.'))throw 0;u=r.href}catch{$('lErr').hidden=false;return $('lUrl').focus()}
+ if(await ecrire('photos',idMedia(),{s:cible,p:moi,t:Date.now(),v:1,u,l:$('lLeg').value.trim()})){$('dLien').close();toast('Vidéo ajoutée.')}};
+const idMedia=()=>'f'+Date.now().toString(36)+rnd(1e9).toString(36);
+/* Vidéos : image d'aperçu tirée du début du film */
+const VIDEO_MAX=30; // Mo par vidéo
+const estVideo=f=>/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm)$/i.test(f.name||'');
+const typeVideo=f=>/webm/i.test(f.type||f.name)?'video/webm':'video/mp4';
+function apercuVideo(f){return new Promise(ok=>{const u=URL.createObjectURL(f),v=document.createElement('video');let fini=false;const fin=d=>{if(fini)return;fini=true;clearTimeout(t);URL.revokeObjectURL(u);ok(d)},t=setTimeout(()=>fin(''),8000);
+ v.muted=true;v.playsInline=true;v.preload='auto';v.onerror=()=>fin('');v.onloadeddata=()=>{v.currentTime=Math.min(.5,(v.duration||1)/2)};
+ v.onseeked=()=>{try{const k=Math.min(1,300/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.65);fin(photoOk(d)?d:'')}catch{fin('')}};v.src=u})}
+function montreJoints(){$('sApercu').innerHTML=joints.map((j,i)=>`<button type="button" data-otej="${i}" aria-label="Retirer la photo ${i+1}">${estVideo(j.f)?`<video muted playsinline preload="metadata" src="${j.u}"></video>`:`<img alt="" src="${j.u}">`}<i>Retirer</i></button>`).join('')}
 function videJoints(){joints.forEach(j=>URL.revokeObjectURL(j.u));joints=[];montreJoints()}
 $('sJoindre').onclick=()=>{cible=null;$('fichiers').click()};
-$('fichiers').onchange=e=>{let F=[...e.target.files];e.target.value='';if(F.length>20){F=F.slice(0,20);toast('20 photos à la fois maximum : je garde les 20 premières.')}if(!F.length)return;
+$('fichiers').onchange=e=>{let F=[...e.target.files];e.target.value='';if(F.length>20){F=F.slice(0,20);toast('20 fichiers à la fois maximum : je garde les 20 premiers.')}if(!F.length)return;
  if(cible)envoie(cible,F);else{joints.push(...F.map(f=>({f,u:URL.createObjectURL(f)})));joints=joints.slice(0,20);montreJoints()}};
 function reduit(f,t,q){return new Promise((ok,non)=>{const u=URL.createObjectURL(f),i=new Image();i.onerror=()=>{URL.revokeObjectURL(u);non({code:'illisible'})};
  i.onload=()=>{const k=Math.min(1,t/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({url:()=>c.toDataURL('image/jpeg',q),blob:()=>new Promise((o,n)=>c.toBlob(b=>b?o(b):n({code:'illisible'}),'image/jpeg',q))})};i.src=u})}
@@ -540,19 +605,33 @@ async function envoie(id,F){
  if(envoiEnCours)return toast('Un envoi est déjà en cours, attends qu’il se termine.');envoiEnCours=true;let n=0,souci='';
  try{const st=mode==='partage'?await stock:null;
   if(mode==='partage'&&!st)souci='Il faut un accès Éditeur pour joindre des photos.';
-  else for(const[i,f]of F.entries()){toast(`Envoi de la photo ${i+1} sur ${F.length}…`);
+  else for(const[i,f]of F.entries()){const quoi=`Envoi ${i+1} sur ${F.length}…`;toast(quoi);
    try{const v={s:id,p:moi,t:Date.now()+i};
-    if(st)v.a=(await st.upload(await(await reduit(f,1600,.82)).blob(),{type:'image/jpeg'})).id;if(st?.lire)v.img=(await reduit(f,260,.7)).url();if(!st) v.img=(await reduit(f,900,.7)).url();
-    if(await ecrire('photos','f'+Date.now().toString(36)+rnd(1e9).toString(36),v))n++;else{if(v.a)st.delete(v.a).catch(()=>{});souci='L’enregistrement a échoué.';break}}
-   catch(e){const c=e?.code;souci=c==='illisible'?'Une photo ne s’ouvre pas : essaie en JPG ou PNG.':c==='quota_or_state'?'L’espace photo est plein : supprimes-en quelques-unes.':c==='rate_limited'?'Trop d’envois d’un coup : réessaie dans une minute.':['not_granted','capability_disabled'].includes(c)?'Il faut un accès Éditeur pour joindre des photos.':'Une photo n’est pas passée. Réessaie.';if(c!=='illisible')break}}
+    if(estVideo(f)){if(!st)throw{code:'videolocale'};if(f.size>VIDEO_MAX*1e6)throw{code:'lourde'};
+     v.v=1;v.img=await apercuVideo(f);v.m=typeVideo(f);if(st.video)Object.assign(v,await st.video(f,x=>toast(`${quoi} ${x} %`)));else v.a=(await st.upload(f,{type:v.m})).id;v.o=Math.round(f.size*1.34)}
+    else{
+    if(st){const g=await(await reduit(f,1600,.82)).blob();v.a=(await st.upload(g,{type:'image/jpeg'})).id;v.o=Math.round(g.size*1.34)}if(st?.lire)v.img=(await reduit(f,300,.65)).url();if(!st)v.img=(await reduit(f,900,.7)).url()}
+    if(await ecrire('photos',idMedia(),v))n++;else{if(v.a)st.delete(v.a).catch(()=>{});souci='L’enregistrement a échoué.';break}}
+   catch(e){const c=e?.code;souci=c==='lourde'?`Vidéo trop lourde (${VIDEO_MAX} Mo maximum) : raccourcis-la ou ajoute-la avec un lien.`:c==='videolocale'?'Les vidéos demandent la base partagée. Ajoute plutôt un lien.':c==='illisible'?'Une photo ne s’ouvre pas : essaie en JPG ou PNG.':c==='quota_or_state'?'L’espace photo est plein : supprimes-en quelques-unes.':c==='rate_limited'?'Trop d’envois d’un coup : réessaie dans une minute.':['not_granted','capability_disabled'].includes(c)?'Il faut un accès Éditeur pour joindre des photos.':'Un fichier n’est pas passé. Réessaie.';if(!['illisible','lourde','videolocale'].includes(c))break}}
  }finally{envoiEnCours=false}
- toast([n?(n>1?n+' photos ajoutées.':'Photo ajoutée.'):'',souci].filter(Boolean).join(' '))}
+ toast([n?(n>1?n+' souvenirs ajoutés.':'Souvenir ajouté.'):'',souci].filter(Boolean).join(' '))}
 async function otePhoto(p){if(!await ecrire('photos',p.id,null))return false;if(p.a)(await stock)?.delete(p.a).catch(()=>{});return true}
-async function montrePhoto(){const T=photosDe(vues);if(!T.length)return $('dPhoto').close();rang=(rang+T.length)%T.length;const p=T[rang];$('grande').src=adresse(p);$('grande').alt='Photo ajoutée par '+nom(p.p);$('legende').textContent=`Photo ${rang+1} sur ${T.length}, ajoutée par ${nom(p.p)}`;$('phAvant').hidden=$('phApres').hidden=T.length<2;$('phSup').hidden=p.p!==moi;
- if(p.a&&p.img){const g=await(await stock)?.lire?.(p.a).catch(()=>'');if(g&&photosDe(vues)[rang]?.id===p.id)$('grande').src=g}}
+let urlFilm='',charge=0;
+function rangeFilm(){const f=$('film');f.pause();f.removeAttribute('src');f.load();if(urlFilm.startsWith('blob:'))URL.revokeObjectURL(urlFilm);urlFilm=''}
+async function montrePhoto(){const T=mediasVus();if(!T.length)return $('dPhoto').close();rang=(rang+T.length)%T.length;const p=T[rang],moment=++charge,a=adresse(p),info=`${p.v?'Vidéo':'Photo'} ${rang+1} sur ${T.length}, ajoutée par ${nom(p.p)}`;
+ rangeFilm();$('film').hidden=true;$('grande').hidden=!(p.img||(a&&!p.v));if(!$('grande').hidden)$('grande').src=a;$('grande').alt=p.l||info;$('legende').textContent=info;$('phLeg').value=p.l||'';
+ const ext=typeof p.u==='string'&&p.u.startsWith('https://')?p.u:'';$('phLien').hidden=!ext;if(ext){const l=$('phLien').firstChild;l.href=ext;l.textContent='Ouvrir la vidéo sur '+hote(ext)}
+ $('phAvant').hidden=$('phApres').hidden=T.length<2;$('phSup').hidden=p.p!==moi;$('phSup').textContent='Supprimer';
+ if(!p.a)return;const st=await stock;
+ try{if(p.v){if(st?.film)$('legende').textContent=info+'. Chargement…';const u=st?.film?await st.film(p.a,p.n,p.m,x=>{if(moment===charge)$('legende').textContent=`${info}. Chargement ${x} %`}):'/_blob/'+p.a;
+   if(moment!==charge){if(u.startsWith('blob:'))URL.revokeObjectURL(u);return}urlFilm=u;const f=$('film');f.onerror=()=>{if(urlFilm===u&&f.getAttribute('src'))$('legende').textContent=info+'. Ce navigateur ne sait pas lire ce format de vidéo.'};f.src=u;f.hidden=false;$('grande').hidden=true;$('legende').textContent=info}
+  else if(p.img&&st?.lire){const g=await st.lire(p.a);if(g&&moment===charge)$('grande').src=g}}
+ catch{if(moment===charge)$('legende').textContent=info+'. Le chargement a échoué, réessaie.'}}
+$('dPhoto').addEventListener('close',()=>{charge++;rangeFilm()});
+$('fLegende').onsubmit=async e=>{e.preventDefault();const p=mediasVus()[rang];if(!p||!profilRequis())return;const{id,...v}=p;if(await ecrire('photos',id,{...v,l:$('phLeg').value.trim()}))toast('Légende enregistrée.')};
 $('phAvant').onclick=()=>{rang--;montrePhoto()};$('phApres').onclick=()=>{rang++;montrePhoto()};
-$('dPhoto').onkeydown=e=>{if(e.key==='ArrowLeft'){rang--;montrePhoto()}if(e.key==='ArrowRight'){rang++;montrePhoto()}};
-$('phSup').onclick=async e=>{const p=photosDe(vues)[rang];if(p&&sur(e.target)&&await otePhoto(p)){e.target.textContent='Supprimer';montrePhoto()}};
+$('dPhoto').onkeydown=e=>{if(e.target.matches('input,video'))return;if(e.key==='ArrowLeft'){rang--;montrePhoto()}if(e.key==='ArrowRight'){rang++;montrePhoto()}};
+$('phSup').onclick=async e=>{const p=mediasVus()[rang];if(p&&sur(e.target)&&await otePhoto(p)){e.target.textContent='Supprimer';montrePhoto()}};
 
 /* Idées */
 let envs=new Set(loc.get('envs',['ville'])),gout='meme',tirees=[],prec=[];
