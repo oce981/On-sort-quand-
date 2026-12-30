@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Le club des copines</title>
 <meta name="claude:search" content="Un site violet et girly pour organiser des sorties entre amies. Trois profils maximum, un trombinoscope en polaroids, un calendrier de disponibilités partagé, une alerte quand un jour convient à toutes, des propositions de sorties avec heure, lien Google Maps, photos jointes et votes, et un tirage d'idées selon la ville et la saison. Agenda de groupe, planning entre copines.">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Figtree:wght@400;600;800&family=Shrikhand&display=swap">
 <style>
@@ -35,6 +36,7 @@ label,.lab{font-weight:600;display:block}label>*:not(span){margin-top:4px;font-w
 nav{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;padding:8px max(16px,calc((100% - 1160px)/2));display:flex;gap:4px 18px;align-items:center;flex-wrap:wrap}
 nav a{color:#fff;text-decoration:none;font-weight:600;padding:9px 0}nav a:hover{text-decoration:underline}
 nav .b{margin-left:auto;border-color:#fff;background:none;color:#fff;padding:6px 14px;display:flex;gap:8px;align-items:center}nav .b:hover{background:#ffffff26}
+#sync{margin-left:auto;font-size:14px;border-radius:99px;background:#ffffff26;padding:4px 12px}nav #sync~.b{margin-left:0}
 nav .dot{width:20px;height:20px;border-radius:50%;background:var(--c);border:2px solid #fff}
 #couleurs{background:#fff;border-bottom:3px solid var(--line);padding:16px max(16px,calc((100% - 1160px)/2))}
 .sw{width:44px;height:44px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);padding:0}
@@ -61,6 +63,8 @@ nav .dot{width:20px;height:20px;border-radius:50%;background:var(--c);border:2px
 </style>
 <nav aria-label="Navigation">
   <a href="#calendrier">Calendrier</a><a href="#sorties">Sorties</a><a href="#idees">Idées</a>
+  <span id="sync" role="status">Connexion…</span>
+  <button class="b" id="inviter" hidden>Inviter</button>
   <button class="b" id="btnCouleurs" aria-expanded="false" aria-controls="couleurs"><span class="dot"></span>Couleurs</button>
 </nav>
 <div id="couleurs" hidden>
@@ -69,6 +73,7 @@ nav .dot{width:20px;height:20px;border-radius:50%;background:var(--c);border:2px
   <label class="pick" for="cSite"><input type="color" id="cSite" value="#9b5cff"><span>Ma couleur à moi</span></label></div>
 </div>
 
+<form id="fCode" class="band" style="background:var(--butter);padding-block:20px" hidden><label for="codeClub"><span>Code secret du club</span><input id="codeClub" autocomplete="off" autocapitalize="off" spellcheck="false" style="max-width:420px;display:block"></label><p id="codeErr" style="margin:8px 0;font-weight:600">Colle ici le code du club, ou ouvre le lien d’invitation qu’on t’a envoyé.</p><button class="b p">Entrer dans le club</button></form>
 <header id="hero" class="band">
   <div class="top"><h1>Le club des copines</h1>
     <a id="alerte" class="calm" href="#communs"><span>Remplissez vos dispos, je vous préviens dès qu’un jour va à tout le monde.</span></a></div>
@@ -210,6 +215,10 @@ dialog::backdrop{background:#1c0838b3}dialog form{display:grid;gap:14px}dialog h
 <script>
 {
 /* ========== 1. RÉGLAGES FACILES À CHANGER ========== */
+// Adresse de ta base Firebase (Realtime Database), entre les guillemets. Exemple :
+// 'https://mon-club-default-rtdb.europe-west1.firebasedatabase.app'
+// Ne mets JAMAIS le code secret du club ici : le code du site est visible par tout le monde sur GitHub.
+const BASE_PARTAGEE = 'https://le-club-des-copines-default-rtdb.europe-west1.firebasedatabase.app';
 const MAX = 3;                                   // nombre de profils
 const COULEURS = ['#9b5cff','#c77dff','#6c4bd8','#ff5fa8','#ff8fc7','#d6336c','#4f8cff','#ff9d5c'];
 const TITRES = ['Reine du retard','Ministre des potins','Capitaine brunch','DJ officielle','Cheffe des selfies','Experte en « j’arrive »','Championne du dernier verre','Gardienne des goûters','Diva du karaoké','Présidente du shopping'];
@@ -317,25 +326,66 @@ const portrait=p=>photoOk(p.photo)?`<img alt="Portrait" src="${p.photo}">`:avata
 
 /* ========== 5. DONNÉES ==========
    Sur claude.ai : base partagée en direct entre les personnes invitées.
-   Ailleurs : tout est gardé dans ce navigateur (localStorage). */
+   Sur GitHub : base Firebase, si BASE_PARTAGEE est remplie (voir en haut du script).
+   Sinon : tout est gardé dans ce navigateur (localStorage). */
 const COLS=['profils','dispos','oks','sorties','votes','photos'];
 const D=Object.fromEntries(COLS.map(c=>[c,{}]));
 let base=null,mode='attente';const recu=new Set();
 function etat(m){$('etat').textContent=m;$('etat').hidden=!m}
+function sync(m){$('sync').textContent=m}
 function branche(b){base=b;mode='partage';
  const lent=setTimeout(()=>etat('Les données tardent à arriver. Vérifie ta connexion.'),10000);
  COLS.forEach(c=>{let q=b.collection(c);if(c==='dispos'||c==='oks')q=q.where('d','>=',auj());
-  q.onSnapshot(s=>{D[c]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache)recu.add(c);if(recu.size===COLS.length){clearTimeout(lent);etat('')}rendre()},
-  ()=>{clearTimeout(lent);etat('La connexion aux données partagées est coupée. Recharge la page pour réessayer.')})})}
+  q.onSnapshot(s=>{D[c]=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]).filter(([,v])=>v&&(c!=='profils'||v.nom)));if(!s.metadata.fromCache)recu.add(c);if(recu.size===COLS.length){clearTimeout(lent);etat('');sync('Partagé en direct')}rendre()},
+  ()=>{clearTimeout(lent);sync('Connexion coupée');etat('La connexion aux données partagées est coupée. Recharge la page pour réessayer.')})})}
 function local(){mode='local';const s=loc.get('donnees',{});COLS.forEach(c=>{D[c]=s[c]||{};recu.add(c)});
- etat(window.claude?'Mode essai : connecte-toi à Claude pour partager. Ici, tout reste sur ton appareil.':'');rendre()}
+ sync('Pas partagé');etat(window.claude?'Non partagé : connecte-toi à Claude, puis recharge la page. Pour l’instant, tout reste sur cet appareil.':'Non partagé : la base de données n’est pas encore reliée. Ce que tu ajoutes ici reste sur cet appareil.');rendre()}
 async function ecrire(c,id,v){
- if(mode==='attente'||(mode==='partage'&&!recu.has(c))){toast('Un instant, les données arrivent.');return false}
+ if(mode==='attente'||(mode==='partage'&&!recu.has(c))){toast(($('fCode').hidden?'Un instant, les données arrivent.':'Entre d’abord le code du club.'));return false}
  if(mode==='local'){const av=D[c][id];v?D[c][id]=v:delete D[c][id];const ok=loc.set('donnees',D);if(!ok&&v){av?D[c][id]=av:delete D[c][id];toast('Plus assez de place sur cet appareil.')}rendre();return ok||!v}
  try{const r=base.doc(c+'/'+id);await(v?r.set(v):r.delete());return true}
  catch(e){toast(e?.code==='invalid_argument'?'Tu peux regarder mais pas modifier. Demande un accès Éditeur.':'Pas enregistré. Réessaie dans un instant.');return false}}
 let stock=Promise.resolve(null); // stockage des photos
-async function demarre(){if(!window.claude?.use)return local();
+/* ----- Partage hors de Claude : Firebase Realtime Database, sans bibliothèque -----
+   Lecture en direct par EventSource, écriture par fetch. Tout est rangé sous clubs/<code secret>. */
+function firebase(adr,code){
+ const racine=adr+'/clubs/'+code,ecoutes=[];let T=null,flux=null;
+ const photo=c=>({docs:Object.entries(T?.[c]||{}).map(([id,v])=>({id,data:()=>v})),metadata:{fromCache:false}});
+ const previens=c=>ecoutes.forEach(e=>(!c||e.c===c)&&e.f(photo(e.c)));
+ // Range une valeur à l'endroit indiqué ; null efface
+ function range(chemin,v){const k=chemin.split('/').filter(Boolean);if(!k.length){T=v||{};return}
+  T=T||{};let o=T;for(const x of k.slice(0,-1))o=(o[x]&&typeof o[x]==='object')?o[x]:(o[x]={});const z=k.at(-1);if(v===null)delete o[z];else o[z]=v}
+ function ouvre(){flux?.close();const x=flux=new EventSource(racine+'/donnees.json');
+  x.addEventListener('put',e=>{const{path,data}=JSON.parse(e.data);range(path,data);previens()});
+  x.addEventListener('patch',e=>{const{path,data}=JSON.parse(e.data);for(const k in data)range(path+'/'+k,data[k]);previens()});
+  x.addEventListener('cancel',()=>{x.close();demandeCode('Ce code n’est plus accepté.')});
+  x.onerror=()=>{if(x!==flux)return;sync('Reconnexion…');if(x.readyState===2)setTimeout(()=>x===flux&&ouvre(),5000)}}
+ addEventListener('visibilitychange',()=>{if(!document.hidden&&flux?.readyState===2)ouvre()});
+ async function envoi(ch,v){const q=await fetch(`${racine}/${ch}.json?print=silent`,v===null?{method:'DELETE'}:{method:'PUT',body:JSON.stringify(v)});if(!q.ok)throw{code:q.status===401?'refus':'reseau'}}
+ return{
+  // 'ok', 'code' (code refusé) ou 'reseau'
+  async teste(){try{const q=await fetch(racine+'/donnees.json?shallow=true');return q.ok?'ok':q.status===401||q.status===403?'code':'reseau'}catch{return'reseau'}},
+  ouvre,
+  collection:c=>({where(){return this},onSnapshot(f){ecoutes.push({c,f});if(T)f(photo(c))}}),
+  doc:ch=>({set:async v=>{await envoi('donnees/'+ch,v);range(ch,v);previens(ch.split('/')[0])},delete:async()=>{await envoi('donnees/'+ch,null);range(ch,null);previens(ch.split('/')[0])},
+   get:async()=>{const q=await fetch(`${racine}/donnees/${ch}.json`);if(!q.ok)throw{code:'reseau'};const v=await q.json();return{exists:v!==null,data:()=>v}}}),
+  // Photos en grand : rangées à part et chargées seulement quand on les ouvre
+  photos:{async upload(b){const d=await new Promise((o,n)=>{const l=new FileReader();l.onload=()=>o(l.result);l.onerror=n;l.readAsDataURL(b)}),id='i'+Date.now().toString(36)+rnd(1e9).toString(36);await envoi('images/'+id,d);return{id}},
+   async delete(id){await envoi('images/'+id,null)},
+   async lire(id){const q=await fetch(`${racine}/images/${encodeURIComponent(id)}.json`);const d=q.ok?await q.json():null;return photoOk(d)?d:''}}}}
+const codeOk=c=>/^[A-Za-z0-9]{16,64}$/.test(c||'');
+function demandeCode(m){if(m)$('codeErr').textContent=m;$('fCode').hidden=false;sync('Code demandé');etat('')}
+async function ouvreClub(){
+ const h=new URLSearchParams(location.hash.slice(1)).get('club');if(codeOk(h))loc.set('code',h);
+ const code=loc.get('code','');if(!codeOk(code))return demandeCode();
+ sync('Connexion…');const b=firebase(BASE_PARTAGEE.trim().replace(/\/+$/,''),code),t=await b.teste();
+ if(t==='code')return demandeCode('Ce code n’est pas accepté. Vérifie-le, ainsi que les règles Firebase.');
+ if(t==='reseau'){sync('Hors ligne');etat('Impossible de joindre la base de données. Nouvel essai dans quelques secondes.');return setTimeout(ouvreClub,8000)}
+ etat('');$('fCode').hidden=true;$('inviter').hidden=false;stock=Promise.resolve(b.photos);branche(b);b.ouvre()}
+$('fCode').onsubmit=e=>{e.preventDefault();const v=$('codeClub').value.trim(),c=v.includes('club=')?v.split('club=')[1]:v;if(!codeOk(c)){$('codeErr').textContent='Ce code n’a pas la bonne forme : 16 lettres et chiffres au minimum.';return}loc.set('code',c);if(mode==='partage'||location.hash.includes('club=')){history.replaceState(null,'',location.pathname);location.reload()}else ouvreClub()};
+$('inviter').onclick=async()=>{const u=location.origin+location.pathname+'#club='+loc.get('code','');try{await navigator.clipboard.writeText(u);toast('Lien d’invitation copié. Envoie-le seulement à tes copines.')}catch{toast(u)}};
+addEventListener('hashchange',()=>{if(BASE_PARTAGEE&&!window.claude&&location.hash.includes('club='))location.reload()});
+async function demarre(){if(!window.claude?.use)return BASE_PARTAGEE.trim()?ouvreClub():local();
  stock=window.claude.use('assets').catch(()=>null);
  const l=setTimeout(()=>mode==='attente'&&etat('Connexion aux données partagées…'),3000);
  let b=null;try{b=await window.claude.use('db')}catch{}clearTimeout(l);etat('');b?branche(b):local()}
@@ -401,7 +451,7 @@ const suppr=new Map(); // double appui pour supprimer
 function sur(b){if(suppr.has(b.id)){suppr.delete(b.id);return true}const t=b.textContent;b.textContent='Touche encore pour confirmer';suppr.set(b.id,1);setTimeout(()=>{suppr.delete(b.id);if(b.isConnected)b.textContent=t},4000);return false}
 document.addEventListener('click',async ev=>{
  const b=ev.target.closest('button');if(!b)return;const x=b.dataset;
- if(x.new){if(mode==='attente'||!recu.has('profils'))return toast('Un instant, les données arrivent.');ouvreProfil(x.new)}
+ if(x.new){if(mode==='attente'||!recu.has('profils'))return toast($('fCode').hidden?'Un instant, les données arrivent.':'Entre d’abord le code du club, en haut de la page.');ouvreProfil(x.new)}
  else if(x.mod)ouvreProfil(x.mod);
  else if(x.moi){moi=x.moi;loc.set('moi',moi);rendre();toast('Coucou '+nom(moi)+' !')}
  else if(x.face){const p=D.profils[x.face];if(photoOk(p.photo)){b.animate?.([{transform:'rotate(0)'},{transform:'rotate(6deg)'},{transform:'rotate(-6deg)'},{transform:'rotate(0)'}],400)}else{b._e=((b._e??ent(p.exp,4))+1)%4;b.innerHTML=avatar({...p,exp:b._e})}}
@@ -449,8 +499,8 @@ $('fProfil').onsubmit=async e=>{e.preventDefault();const n=$('pNom').value.trim(
  const p={nom:n,titre:$('pTitre').value.trim(),humeur:$('pHumeur').value.trim(),talent:$('pTalent').value.trim(),couleur:hex(av.couleur),photo:photoOk(av.photo)?av.photo:''};for(const k in OPT)p[k]=ent(av[k],OPT[k][1]);
  const neuf=slot!==moi;
  if(neuf&&mode==='partage'){ // évite que deux copines prennent la même place en même temps
-  try{const r=base.doc('profils/'+slot),l=await r.acquire({holder:'h'+Math.random().toString(36).slice(2),ttlMs:5000}),d=await r.get();if(!l.acquired||(d.exists&&d.data().nom)){toast('Cette place vient d’être prise. Choisis-en une autre.');return}}
-  catch{toast('Impossible d’enregistrer. Il faut un accès Éditeur.');return}}
+  try{const r=base.doc('profils/'+slot),d=await r.get();if(d.exists&&d.data().nom){toast('Cette place vient d’être prise. Choisis-en une autre.');return}}
+  catch{toast('Impossible de joindre les données partagées. Réessaie dans un instant.');return}}
  if(await ecrire('profils',slot,p)){moi=slot;loc.set('moi',moi);$('dProfil').close();rendre();if(neuf)toast('Bienvenue '+n+' ! Remplis tes jours juste en dessous.')}};
 $('supProfil').onclick=async e=>{if(!sur(e.target))return;const s=slot;if(!await ecrire('profils',s,null))return;$('dProfil').close();
  for(const c of['dispos','oks'])for(const k of Object.keys(D[c]))if(k.startsWith(s+'_'))await ecrire(c,k,null);
@@ -477,7 +527,7 @@ $('fSortie').onsubmit=async e=>{e.preventDefault();const n=$('sNom').value.trim(
 /* Photos : réduites à 1600 px, puis envoyées dans le stockage du site */
 let joints=[],cible=null,vues='',rang=0,envoiEnCours=false;
 const photosDe=id=>Object.entries(D.photos).filter(([,p])=>p.s===id).map(([k,p])=>({id:k,...p})).sort((a,b)=>(a.t||0)-(b.t||0)||(a.id<b.id?-1:1));
-const adresse=p=>/^[\w-]{8,64}$/.test(p.a||'')?'/_blob/'+p.a:photoOk(p.img)?p.img:'';
+const adresse=p=>photoOk(p.img)?p.img:/^[\w-]{8,64}$/.test(p.a||'')?'/_blob/'+p.a:'';
 function vignettes(id){const T=photosDe(id);return T.length?`<div class="photos">${T.slice(0,4).map((p,i)=>`<button id="ph-${esc(p.id)}" data-voir="${esc(id)}" data-rang="${i}" aria-label="Voir la photo ${i+1} sur ${T.length}"><img loading="lazy" alt="" src="${adresse(p)}">${i===3&&T.length>4?`<b>+${T.length-4}</b>`:''}</button>`).join('')}</div>`:''}
 function montreJoints(){$('sApercu').innerHTML=joints.map((j,i)=>`<button type="button" data-otej="${i}" aria-label="Retirer la photo ${i+1}"><img alt="" src="${j.u}"><i>Retirer</i></button>`).join('')}
 function videJoints(){joints.forEach(j=>URL.revokeObjectURL(j.u));joints=[];montreJoints()}
@@ -492,13 +542,14 @@ async function envoie(id,F){
   if(mode==='partage'&&!st)souci='Il faut un accès Éditeur pour joindre des photos.';
   else for(const[i,f]of F.entries()){toast(`Envoi de la photo ${i+1} sur ${F.length}…`);
    try{const v={s:id,p:moi,t:Date.now()+i};
-    if(st)v.a=(await st.upload(await(await reduit(f,1600,.82)).blob(),{type:'image/jpeg'})).id;else v.img=(await reduit(f,900,.7)).url();
+    if(st)v.a=(await st.upload(await(await reduit(f,1600,.82)).blob(),{type:'image/jpeg'})).id;if(st?.lire)v.img=(await reduit(f,260,.7)).url();if(!st) v.img=(await reduit(f,900,.7)).url();
     if(await ecrire('photos','f'+Date.now().toString(36)+rnd(1e9).toString(36),v))n++;else{if(v.a)st.delete(v.a).catch(()=>{});souci='L’enregistrement a échoué.';break}}
    catch(e){const c=e?.code;souci=c==='illisible'?'Une photo ne s’ouvre pas : essaie en JPG ou PNG.':c==='quota_or_state'?'L’espace photo est plein : supprimes-en quelques-unes.':c==='rate_limited'?'Trop d’envois d’un coup : réessaie dans une minute.':['not_granted','capability_disabled'].includes(c)?'Il faut un accès Éditeur pour joindre des photos.':'Une photo n’est pas passée. Réessaie.';if(c!=='illisible')break}}
  }finally{envoiEnCours=false}
  toast([n?(n>1?n+' photos ajoutées.':'Photo ajoutée.'):'',souci].filter(Boolean).join(' '))}
 async function otePhoto(p){if(!await ecrire('photos',p.id,null))return false;if(p.a)(await stock)?.delete(p.a).catch(()=>{});return true}
-function montrePhoto(){const T=photosDe(vues);if(!T.length)return $('dPhoto').close();rang=(rang+T.length)%T.length;const p=T[rang];$('grande').src=adresse(p);$('grande').alt='Photo ajoutée par '+nom(p.p);$('legende').textContent=`Photo ${rang+1} sur ${T.length}, ajoutée par ${nom(p.p)}`;$('phAvant').hidden=$('phApres').hidden=T.length<2;$('phSup').hidden=p.p!==moi}
+async function montrePhoto(){const T=photosDe(vues);if(!T.length)return $('dPhoto').close();rang=(rang+T.length)%T.length;const p=T[rang];$('grande').src=adresse(p);$('grande').alt='Photo ajoutée par '+nom(p.p);$('legende').textContent=`Photo ${rang+1} sur ${T.length}, ajoutée par ${nom(p.p)}`;$('phAvant').hidden=$('phApres').hidden=T.length<2;$('phSup').hidden=p.p!==moi;
+ if(p.a&&p.img){const g=await(await stock)?.lire?.(p.a).catch(()=>'');if(g&&photosDe(vues)[rang]?.id===p.id)$('grande').src=g}}
 $('phAvant').onclick=()=>{rang--;montrePhoto()};$('phApres').onclick=()=>{rang++;montrePhoto()};
 $('dPhoto').onkeydown=e=>{if(e.key==='ArrowLeft'){rang--;montrePhoto()}if(e.key==='ArrowRight'){rang++;montrePhoto()}};
 $('phSup').onclick=async e=>{const p=photosDe(vues)[rang];if(p&&sur(e.target)&&await otePhoto(p)){e.target.textContent='Supprimer';montrePhoto()}};
